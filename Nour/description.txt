@@ -1,0 +1,4 @@
+First log:
+This cpp file contains the character design blueprint along with all 6 characters (1 player + 5 NPCs).
+The playable character has his movement logic ready, and the non-playable characters can be interacted with to show sample text for now.
+The camera is programmed for when the player is allowed to roam, and when it gets fixed during character dialogue.
