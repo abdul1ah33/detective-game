@@ -1,0 +1,28 @@
+# Applies to every project inside Abdullah/ and Nour/
+
+# ---- Build output (Code::Blocks) ----
+bin/
+obj/
+*.o
+*.obj
+*.exe
+*.a
+*.lib
+*.dll
+
+# ---- Code::Blocks per-user / cache files ----
+*.depend
+*.layout
+*.cscope_file_list
+*.save
+
+# ---- Editors ----
+.vscode/
+.idea/
+*.swp
+*~
+
+# ---- OS clutter ----
+Thumbs.db
+desktop.ini
+.DS_Store

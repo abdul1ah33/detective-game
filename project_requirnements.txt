@@ -1,0 +1,21 @@
+In this project, it is required to design and implement a 3D computer game using OpenGL.
+
+Minimum Functional Requirements:
+1-  Timer – A non-interactive or interactive text-based timer must be displayed on the screen.
+2- Score Display – A non-interactive or interactive score in text format.
+3- Patterned Background – Design a background using a custom or procedural pattern to enhance visual aesthetics.
+4- Player Object – Create a player character composed of at least three OpenGL shapes (e.g., circle for face, rectangle for body, etc.). The player must be movable using keyboard input (e.g., arrow keys or WASD keys).
+5- Main Menu – A fully functional main menu with OpenGL-rendered buttons for Start Game and Exit.
+6- Interactive Score and Timer – Implement logic to increase/decrease score based on in-game events. Timer should now be interactive, counting down or controlling game over conditions.
+7- 3D Gameplay (Mandatory) – The game must be implemented in 3D using OpenGL (e.g., 3D objects, a 3D scene, and perspective projection and/or a camera). This is a required part of the project, not a bonus.
+
+A 3D detective game built with C++ and OpenGL, where players investigate a crime inside a mysterious mansion by exploring detailed environments, collecting and connecting clues, questioning suspects and solving puzzles.
+The player have to reconstruct what happened based on the available scene
+
+Gameplay:
+- Explore a 3D house with several rooms
+- Examine objects, furniture, doors and footprints
+- Discover clues that reveal different events
+- Question suspects by selecting questions
+- Decide who committed the crime
+- we might add hints
