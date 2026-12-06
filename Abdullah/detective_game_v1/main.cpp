@@ -19,6 +19,8 @@
 #include <cstdlib>
 #include "camera.h"
 #include "house.h"
+#include "furniture.h"
+#include "crime_scene.h"
 
 static int winW = 1000, winH = 650;
 
@@ -46,9 +48,12 @@ static void drawHelp()
     glDisable(GL_LIGHTING);
     glDisable(GL_DEPTH_TEST);
     glColor3f(1, 1, 0.6f);
-    drawText(10, 20, cameraGetMode() == CAM_PLAN ? "PLAN VIEW (top-down)" : "ORBIT VIEW");
+    const char *title = "ORBIT VIEW";
+    if (cameraGetMode() == CAM_PLAN)   title = "PLAN VIEW (top-down)";
+    if (cameraGetMode() == CAM_OFFICE) title = "OFFICE VIEW (close-up)";
+    drawText(10, 20, title);
     glColor3f(0.9f, 0.9f, 0.9f);
-    drawText(10, 40, "1 = orbit   2 = plan   arrows = rotate/tilt   +/- = zoom   Esc = quit");
+    drawText(10, 40, "1 = orbit   2 = plan   3 = office   WASD = move   arrows = rotate/tilt   +/- = zoom   Esc = quit");
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_LIGHTING);
 
@@ -74,12 +79,14 @@ static void display()
     glLoadIdentity();
     cameraApply();
 
-    // 3) light - set AFTER the camera so it stays fixed in the world itself
+    // 3) light - set AFTER the camera so it stays fixed in the world
     GLfloat lightPos[] = { 0.3f, 1.0f, 0.5f, 0.0f };
     glLightfv(GL_LIGHT0, GL_POSITION, lightPos);
 
     // 4) the world
     drawHouse();
+    drawOfficeFurniture();
+    drawCrimeScene();
     drawRoomLabels();
 
     // 5) text overlay
@@ -101,9 +108,14 @@ static void keyboard(unsigned char key, int, int)
         case 27:  exit(0);                        break;  // Esc : tbh idk why esc is 27
         case '1': cameraSetMode(CAM_ORBIT);       break;
         case '2': cameraSetMode(CAM_PLAN);        break;
+        case '3': cameraSetMode(CAM_OFFICE);      break;
         case '+':
         case '=': cameraZoom(-1.0f);              break;
         case '-': cameraZoom(1.0f);               break;
+        case 'w': case 'W': cameraMove( 1, 0);    break;  // forward
+        case 's': case 'S': cameraMove(-1, 0);    break;  // backward
+        case 'a': case 'A': cameraMove(0, -1);    break;  // left
+        case 'd': case 'D': cameraMove(0,  1);    break;  // right
     }
     glutPostRedisplay();
 }
@@ -124,7 +136,7 @@ static void special(int key, int, int)
 static void initGL()
 {
     glClearColor(0.10f, 0.12f, 0.18f, 1.0f);   // night-blue sky (background color mo2akat)
-    glEnable(GL_DEPTH_TEST);                   // nearer things hide farther things, I think this what we took last lecture?
+    glEnable(GL_DEPTH_TEST);                   // nearer things hide farther things
 
     glEnable(GL_LIGHTING);
     glEnable(GL_LIGHT0);

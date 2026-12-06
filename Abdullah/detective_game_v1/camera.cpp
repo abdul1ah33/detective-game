@@ -9,14 +9,46 @@ static float angle    = 0.0f;   // degrees around the house (0 = standing south,
 static float height   = 14.0f;  // how high the camera is
 static float distance = 18.0f;  // how far from the centre of the house
 
+// the point the orbit and plan views look at (W A S D move it)
+// it starts in the middle of the house
+static float centerX = HOUSE_WIDTH / 2;
+static float centerZ = HOUSE_DEPTH / 2;
+
+// the office view has its own settings, so switching views does not mix them up
+static float officeAngle    = 0.0f;   // 0 = standing behind the chair, looking at the desk
+static float officeHeight   = 1.7f;   // eye height of a person
+static float officeDistance = 3.1f;   // how far from the desk
+static float officeX = 15.5f;         // the point the office view looks at:
+static float officeZ = 1.2f;          // it starts at the desk (see furniture.cpp)
+
+// keeps a value between min and max
+static float clampValue(float v, float min, float max)
+{
+    if (v < min) return min;
+    if (v > max) return max;
+    return v;
+}
+
 // getter w setter for cameraModes (Orbit, Plan)
 void cameraSetMode(CameraMode m) { mode = m; }
 CameraMode cameraGetMode()       { return mode; }
 
-void cameraRotate(float degrees) { angle += degrees; }
+void cameraRotate(float degrees)
+{
+    if (mode == CAM_OFFICE) {
+        // full circle is fine: cameraApply keeps the eye inside the office
+        officeAngle += degrees;
+        return;
+    }
+    angle += degrees;
+}
 
 void cameraTilt(float amount)
 {
+    if (mode == CAM_OFFICE) {
+        officeHeight = clampValue(officeHeight + amount * 0.25f, 0.5f, 4.0f);
+        return;
+    }
     height += amount;
     // the following two line are for keeping the camera within a specific range
     if (height < 1.0f)  height = 1.0f;
@@ -25,19 +57,72 @@ void cameraTilt(float amount)
 
 void cameraZoom(float amount)
 {
+    if (mode == CAM_OFFICE) {
+        officeDistance = clampValue(officeDistance + amount * 0.25f, 1.5f, 3.6f);
+        return;
+    }
     distance += amount;
     // the following two line are for keeping the camera within a specific range
     if (distance < 4.0f)  distance = 4.0f;
     if (distance > 50.0f) distance = 50.0f;
 }
 
+// W A S D: slide the point we look at, along the floor.
+//   forward = +1 -> W,  -1 -> S
+//   right   = +1 -> D,  -1 -> A
+// "Forward" means: the direction the camera is facing (flat on the floor).
+void cameraMove(float forward, float right)
+{
+    if (mode == CAM_PLAN) {
+        // looking straight down: forward is the top of the screen (-Z), right is +X
+        centerX += right * 0.5f;
+        centerZ -= forward * 0.5f;
+    } else {
+        // the eye sits at  center + distance * (sin(angle), cos(angle)),
+        // so the camera faces the OPPOSITE way:  forward = (-sin, -cos)
+        // and right is that direction turned 90 degrees: right = (cos, -sin)
+        float a = (mode == CAM_OFFICE) ? officeAngle : angle;
+        float step = (mode == CAM_OFFICE) ? 0.25f : 0.5f;   // smaller steps in the small office view
+        float rad = a * 3.14159265f / 180.0f;
+        float moveX = (-sinf(rad) * forward + cosf(rad) * right) * step;
+        float moveZ = (-cosf(rad) * forward - sinf(rad) * right) * step;
+
+        if (mode == CAM_OFFICE) { officeX += moveX; officeZ += moveZ; }
+        else { centerX += moveX; centerZ += moveZ; }
+    }
+
+    // don't let the point leave the house (or the office in the office view)
+    centerX = clampValue(centerX, 0.0f, HOUSE_WIDTH);
+    centerZ = clampValue(centerZ, 0.0f, HOUSE_DEPTH);
+    officeX = clampValue(officeX, 7.5f, 23.5f);
+    officeZ = clampValue(officeZ, 0.5f, 4.5f);
+}
+
 void cameraApply()
 {
-    // we always look at the middle of the house
-    float cx = HOUSE_WIDTH / 2;
-    float cz = HOUSE_DEPTH / 2;
+    // the point we look at (moved with W A S D)
+    float cx = centerX;
+    float cz = centerZ;
 
-    if (mode == CAM_PLAN) {
+    if (mode == CAM_OFFICE) {
+        // Close view of the office desk: the same circle idea as the orbit
+        // view, but around the desk instead of the whole house.
+        // It starts at the desk (x = 15.5, z = 1.2) and W A S D move it.
+        float dx = officeX, dz = officeZ;
+        float rad = officeAngle * 3.14159265f / 180.0f;
+        float ex = dx + officeDistance * sinf(rad);
+        float ez = dz + officeDistance * cosf(rad);
+
+        // keep the eye INSIDE the office (x 7 -> 24, z 0 -> 5), a bit away from
+        // the walls, so the camera never ends up behind a wall
+        ex = clampValue(ex, 7.3f, 23.7f);
+        ez = clampValue(ez, 0.3f, 4.7f);
+
+        gluLookAt(ex, officeHeight, ez,  // eye: on a circle around the point
+                  dx, 0.8f,  dz,         // target: the desk top
+                  0,  1,     0);         // up direction = +Y
+
+    } else if (mode == CAM_PLAN) {
         // Straight down from above.
         // The "up" vector (0,0,-1) means: the top of the screen is -Z el mafrood *_*,
         // mtl3sh mafrood, it worked!!

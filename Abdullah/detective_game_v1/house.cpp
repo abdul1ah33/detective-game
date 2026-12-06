@@ -96,8 +96,8 @@ void drawHouse()
         drawBox(r.x1, -0.05f, r.z1, r.x2, 0.0f, r.z2);
     }
 
-    // walls - lower part (floor -> 1 m): wood brown
-    glColor3f(0.47f, 0.29f, 0.16f);
+    // walls - lower part (floor -> 1 m): dark wood brown (same as the ai-version panels)
+    glColor3f(0.30f, 0.15f, 0.07f);
     for (int i = 0; i < NUM_WALLS; i++)
         drawWall(walls[i], 0.0f, 1.0f);
 

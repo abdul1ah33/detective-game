@@ -12,7 +12,8 @@
  * (the "camera field of view" box in the drawing).
  */
 
-enum CameraMode { CAM_ORBIT, CAM_PLAN };
+// 3 = OFFICE : stand inside the office behind the chair, looking at the desk
+enum CameraMode { CAM_ORBIT, CAM_PLAN, CAM_OFFICE };
 
 void cameraSetMode(CameraMode mode);
 CameraMode cameraGetMode();
@@ -20,6 +21,7 @@ CameraMode cameraGetMode();
 void cameraRotate(float degrees);   // orbit left / right
 void cameraTilt(float amount);      // orbit higher / lower
 void cameraZoom(float amount);      // move closer / further
+void cameraMove(float forward, float right);   // W A S D: slide forward/back, left/right
 
 // Call this right after glLoadIdentity() on the MODELVIEW matrix.
 // It calls gluLookAt() with the current camera position.
