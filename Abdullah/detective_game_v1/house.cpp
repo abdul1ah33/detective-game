@@ -1,6 +1,7 @@
 #include <GL/glut.h>
 #include "house.h"
 #include "shapes.h"
+#include "wall_decor.h"
 
 /* ---------------------------------------------------------------------
  *  By changing the numbers here, you can reshape the house - nothing else needs
@@ -8,7 +9,7 @@
  * ------------------------------------------------------------------- */
 
 static const Room rooms[] = {
-    //  name         x1    z1    x2    z2     floor colour
+    //  name         x1    z1    x2    z2       floor colour
     { "Entrance",   0.0f, 0.0f,  7.0f, 11.0f,  0.55f, 0.50f, 0.45f },  // grey
     { "Office",     7.0f, 0.0f, 24.0f,  5.0f,  0.45f, 0.30f, 0.18f },  // dark wood
     { "Main Room",  7.0f, 5.0f, 24.0f, 11.0f,  0.60f, 0.42f, 0.25f },  // light wood
@@ -88,7 +89,7 @@ static void drawWall(const Wall &w, float yBottom, float yTop)
 
 void drawHouse()
 {
-    // floors: a very thin box for each room
+    // floors - a very thin box for each room
     for (int i = 0; i < NUM_ROOMS; i++) {
         const Room &r = rooms[i];
         glColor3f(r.r, r.g, r.b);
@@ -100,67 +101,19 @@ void drawHouse()
     for (int i = 0; i < NUM_WALLS; i++)
         drawWall(walls[i], 0.0f, 1.0f);
 
+    // walls - brick lines on the lower part (see wall_decor.cpp)
+    drawBricks(walls, NUM_WALLS);
+
     // walls - upper part (1 m -> top): burgundy
     glColor3f(0.37f, 0.11f, 0.15f);
     for (int i = 0; i < NUM_WALLS; i++)
         drawWall(walls[i], 1.0f, WALL_HEIGHT);
 
-    // walls - gold diamonds (rhombus shapes) on both sides of every wall
-    //
-    //              top
-    //             /   \   .
-    //       left <     > right      one diamond = 4 corners
-    //             \   /
-    //            bottom
-    //
-    glColor3f(0.69f, 0.55f, 0.27f);   // gold
-    float spacing = 1.0f;             // one diamond every 1 metre
-    float halfW   = 0.2f;             // half the diamond's width
-    float halfH   = 0.3f;             // half the diamond's height
-    float centerY = 2.0f;             // height of the diamond's centre
-    float offset  = WALL_THICKNESS / 2 + 0.01f;  // just in front of the wall surface
-
-    for (int i = 0; i < NUM_WALLS; i++) {
-        const Wall &w = walls[i];
-        float length = (w.x2 - w.x1) + (w.z2 - w.z1);
-        bool horizontal = (w.z1 == w.z2);
-
-        // walk along the wall, one diamond at a time
-        for (float d = 0.5f; d < length; d += spacing) {
-
-            // skip diamonds that would sit over a door opening
-            if (w.hasDoor && d + halfW > w.doorFrom && d - halfW < w.doorTo)
-                continue;
-
-            // side = -1 and +1 -> draw on both faces of the wall
-            for (int side = -1; side <= 1; side += 2) {
-                glBegin(GL_QUADS);
-                if (horizontal) {
-                    // wall runs along X, its faces point toward -Z / +Z
-                    float x = w.x1 + d;
-                    float z = w.z1 + side * offset;
-                    glNormal3f(0, 0, side);
-                    glVertex3f(x - halfW, centerY, z);   // left
-                    glVertex3f(x, centerY - halfH, z);   // bottom
-                    glVertex3f(x + halfW, centerY, z);   // right
-                    glVertex3f(x, centerY + halfH, z);   // top
-                } else {
-                    // wall runs along Z, its faces point toward -X / +X
-                    float x = w.x1 + side * offset;
-                    float z = w.z1 + d;
-                    glNormal3f(side, 0, 0);
-                    glVertex3f(x, centerY, z - halfW);   // left
-                    glVertex3f(x, centerY - halfH, z);           // bottom
-                    glVertex3f(x, centerY, z + halfW);   // right
-                    glVertex3f(x, centerY + halfH, z);           // top
-                }
-                glEnd();
-            }
-        }
-    }
+    // walls - gold diamonds on the upper part (see wall_decor.cpp)
+    drawDiamonds(walls, NUM_WALLS);
 }
 
-// el function di chatgpt cuz bgd ana bakrah el strings fl c w zehe2t w
+// el function di chatgpt cuz bgd ana bakrah el strings fl C w zehe2t w
 // w msh mohtam bl strings, da eh el shalal da!!
 void drawRoomLabels()
 {
