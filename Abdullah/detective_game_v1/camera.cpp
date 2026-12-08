@@ -5,8 +5,8 @@
 
 static CameraMode mode = CAM_ORBIT;
 
-static float angle    = 0.0f;   // degrees around the house (0 = standing south, looking north)
-static float height   = 14.0f;  // how high the camera is
+static float angle = 0.0f;   // degrees around the house (0 = standing south, looking north)
+static float height = 14.0f;  // how high the camera is
 static float distance = 18.0f;  // how far from the centre of the house
 
 // the point the orbit and plan views look at (W A S D move it)

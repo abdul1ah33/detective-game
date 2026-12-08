@@ -44,11 +44,17 @@
 		</Linker>
 		<Unit filename="camera.cpp" />
 		<Unit filename="camera.h" />
+		<Unit filename="crime_scene.cpp" />
+		<Unit filename="crime_scene.h" />
+		<Unit filename="furniture.cpp" />
+		<Unit filename="furniture.h" />
 		<Unit filename="house.cpp" />
 		<Unit filename="house.h" />
 		<Unit filename="main.cpp" />
 		<Unit filename="shapes.cpp" />
 		<Unit filename="shapes.h" />
+		<Unit filename="wall_decor.cpp" />
+		<Unit filename="wall_decor.h" />
 		<Extensions />
 	</Project>
 </CodeBlocks_project_file>
