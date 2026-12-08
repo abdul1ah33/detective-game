@@ -88,6 +88,7 @@ Character bell = {
 };
 
 Character chars[] = {policeman, butler, wife, miller, bell};
+char* inventory[10] = {};
 
 /* some basic functions for quickly drawing shapes */
 static void cubeAt(float x, float y, float z,
@@ -284,6 +285,17 @@ void printSome(char *str, int x, int y, float r, float g, float b)
         glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, str[i]);
 }
 
+void drawSquare(float x, float y, float len, float r, float g, float b) //draw a background to make reading text easier
+{
+    glColor3f(r, g, b);
+    glBegin(GL_QUADS);
+        glVertex2d(x-10, y-10);
+        glVertex2d(x+len, y-10);
+        glVertex2d(x+len, y+15);
+        glVertex2d(x-10, y+15);
+    glEnd();
+}
+
 void display(void)
 {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -336,6 +348,7 @@ void display(void)
             && fabs(player.z - chars[i].z) <=1.5
             && status == 0)
         {
+            drawSquare(320, 50, 120, 0.0f, 0.0f, 0.0f);
             printSome("Press [E] to interact", 320, 50, 1.0, 1.0, 1.0);
         }
     }
