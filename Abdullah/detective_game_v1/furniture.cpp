@@ -201,7 +201,7 @@ void drawBookshelf(float x, float z)
 
 
 /* ---------------------------------------------------------------------
- *  OFFICE  (room goes from x 7 -> 24 and z 0 -> 5)
+ *  OFFICE  (room goes from x 10 -> 21 and z 0 -> 4.5)
  *  Change the numbers here to move things around.
  * ------------------------------------------------------------------- */
 void drawOfficeFurniture()

@@ -86,11 +86,12 @@ void drawChalkOutline(float x, float z)
  *  BROKEN WINDOW
  *
  *  It is NOT a real hole in the wall: it is drawn flat on the inside face
- *  of the right (east) wall
+ *  of the office's TOP wall (the outside wall at z = 0), like the diamonds.
  *
- *  The inside face of that wall is at x = 23.9 (wall at x = 24, half the
- *  thickness = 0.1). So every point of the window has x a tiny bit LESS
- *  than 23.9 (= in front of the wall), and we only choose z and y:
+ *  The inside face of that wall is at z = 0.1 (wall at z = 0, half the
+ *  thickness = 0.1). So every point of the window has z a tiny bit MORE
+ *  than 0.1 (= in front of the wall, inside the room), and we only choose
+ *  x and y:
  *
  *      y (up)
  *      2.4  +---------------------+
@@ -101,18 +102,18 @@ void drawChalkOutline(float x, float z)
  *           |\                    |     the glass is gone there
  *           |#\     /\        /###|
  *      1.2  +---------------------+
- *          1.8                   3.2  -> z (along the wall)
+ *         11.3                  12.7  -> x (along the wall)
  * ------------------------------------------------------------------- */
 
 // where the window is on the wall
-static const float WIN_X  = 23.9f;   // inside face of the east wall
-static const float WIN_Z1 = 1.8f;    // left edge  (seen from inside the room)
-static const float WIN_Z2 = 3.2f;    // right edge
+static const float WIN_Z  = 0.1f;    // inside face of the top wall
+static const float WIN_X1 = 11.3f;   // left edge  (seen from inside the room)
+static const float WIN_X2 = 12.7f;   // right edge
 static const float WIN_Y1 = 1.2f;    // bottom edge (height above the floor)
 static const float WIN_Y2 = 2.4f;    // top edge
 
 // Glass pieces still stuck in the frame. Every 3 points = 1 triangle.
-// Each point is { z, y } measured from the BOTTOM-LEFT corner of the
+// Each point is { x, y } measured from the BOTTOM-LEFT corner of the
 // window, so { 0, 0 } is that corner and { 1.4, 1.2 } is the top-right one.
 static const float frameGlass[][2] = {
     // top-left corner
@@ -134,32 +135,32 @@ static const int NUM_FRAME_GLASS = sizeof(frameGlass) / sizeof(frameGlass[0]);
 // Glass pieces on the floor, inside the room under the window.
 // (Glass falls INTO the room -> the window was broken from OUTSIDE: a clue!)
 // Every 3 points = 1 triangle. Each point is { x, z } measured from the
-// window's bottom-left corner on the floor (WIN_X, WIN_Z1).
-// x is negative = going away from the wall, into the room.
+// window's left edge on the floor (WIN_X1, WIN_Z).
+// z is positive = going away from the wall, into the room.
 static const float floorGlass[][2] = {
-    { -0.20f, 0.30f },  { -0.12f, 0.42f },  { -0.28f, 0.40f },
-    { -0.45f, 0.65f },  { -0.33f, 0.70f },  { -0.40f, 0.80f },
-    { -0.15f, 0.90f },  { -0.05f, 0.95f },  { -0.12f, 1.05f },
-    { -0.60f, 0.35f },  { -0.52f, 0.38f },  { -0.58f, 0.48f },
-    { -0.30f, 1.10f },  { -0.18f, 1.15f },  { -0.26f, 1.22f },
-    { -0.70f, 0.85f },  { -0.62f, 0.92f },  { -0.72f, 0.96f },
+    { 0.30f, 0.20f },  { 0.42f, 0.12f },  { 0.40f, 0.28f },
+    { 0.65f, 0.45f },  { 0.70f, 0.33f },  { 0.80f, 0.40f },
+    { 0.90f, 0.15f },  { 0.95f, 0.05f },  { 1.05f, 0.12f },
+    { 0.35f, 0.60f },  { 0.38f, 0.52f },  { 0.48f, 0.58f },
+    { 1.10f, 0.30f },  { 1.15f, 0.18f },  { 1.22f, 0.26f },
+    { 0.85f, 0.70f },  { 0.92f, 0.62f },  { 0.96f, 0.72f },
 };
 static const int NUM_FLOOR_GLASS = sizeof(floorGlass) / sizeof(floorGlass[0]);
 
 void drawBrokenWindow()
 {
     // 1) the wooden frame: 4 boxes around the window.
-    //    They stick out 'depth' from the wall, so they make a deep "box"
-    //    around the glass -> the glass looks set back INTO the wall.
-    //    (We can't move the glass into the wall itself: the wall is a solid
-    //     box and would cover it.)
+    //    They stick out 'depth' from the wall (toward +Z, into the room), so
+    //    they make a deep "box" around the glass -> the glass looks set back
+    //    INTO the wall. (We can't move the glass into the wall itself: the
+    //    wall is a solid box and would cover it.)
     glColor3f(0.30f, 0.18f, 0.09f);   // dark wood
     float t     = 0.06f;              // frame thickness
     float depth = 0.18f;              // how far the frame sticks out of the wall
-    drawBox(WIN_X - depth,         WIN_Y2,        WIN_Z1 - t,  WIN_X, WIN_Y2 + t, WIN_Z2 + t);  // top
-    drawBox(WIN_X - depth - 0.06f, WIN_Y1 - 0.1f, WIN_Z1 - t,  WIN_X, WIN_Y1,     WIN_Z2 + t);  // sill (bottom), a bit more
-    drawBox(WIN_X - depth,         WIN_Y1,        WIN_Z1 - t,  WIN_X, WIN_Y2,     WIN_Z1);      // left side
-    drawBox(WIN_X - depth,         WIN_Y1,        WIN_Z2,      WIN_X, WIN_Y2,     WIN_Z2 + t);  // right side
+    drawBox(WIN_X1 - t, WIN_Y2,        WIN_Z,  WIN_X2 + t, WIN_Y2 + t, WIN_Z + depth);          // top
+    drawBox(WIN_X1 - t, WIN_Y1 - 0.1f, WIN_Z,  WIN_X2 + t, WIN_Y1,     WIN_Z + depth + 0.06f);  // sill (bottom), a bit more
+    drawBox(WIN_X1 - t, WIN_Y1,        WIN_Z,  WIN_X1,     WIN_Y2,     WIN_Z + depth);          // left side
+    drawBox(WIN_X2,     WIN_Y1,        WIN_Z,  WIN_X2 + t, WIN_Y2,     WIN_Z + depth);          // right side
 
     // the next parts are flat colours, no shading (like the chalk)
     glDisable(GL_LIGHTING);
@@ -167,39 +168,39 @@ void drawBrokenWindow()
     // 2) the dark night "behind" the window: one rectangle, 2 cm in front of the wall
     glColor3f(0.05f, 0.07f, 0.15f);   // dark night blue
     glBegin(GL_QUADS);
-        glVertex3f(WIN_X - 0.02f, WIN_Y1, WIN_Z1);
-        glVertex3f(WIN_X - 0.02f, WIN_Y1, WIN_Z2);
-        glVertex3f(WIN_X - 0.02f, WIN_Y2, WIN_Z2);
-        glVertex3f(WIN_X - 0.02f, WIN_Y2, WIN_Z1);
+        glVertex3f(WIN_X1, WIN_Y1, WIN_Z + 0.02f);
+        glVertex3f(WIN_X2, WIN_Y1, WIN_Z + 0.02f);
+        glVertex3f(WIN_X2, WIN_Y2, WIN_Z + 0.02f);
+        glVertex3f(WIN_X1, WIN_Y2, WIN_Z + 0.02f);
     glEnd();
 
     // 3) the glass still in the frame: 3 cm in front of the wall (in front of the night)
-    // GL_TRIANGLES
+    // GL_TRIANGLES: like GL_QUADS, but every 3 vertices make one triangle
     glColor3f(0.70f, 0.85f, 0.95f);   // pale blue glass
     glBegin(GL_TRIANGLES);
     for (int i = 0; i < NUM_FRAME_GLASS; i++)
-        glVertex3f(WIN_X - 0.03f,
+        glVertex3f(WIN_X1 + frameGlass[i][0],    // along the wall from the left edge
                    WIN_Y1 + frameGlass[i][1],    // up from the bottom edge
-                   WIN_Z1 + frameGlass[i][0]);   // along the wall from the left edge
+                   WIN_Z + 0.03f);
     glEnd();
 
     // 4) the glass pieces on the floor, just above it so they do not flicker
     glBegin(GL_TRIANGLES);
     for (int i = 0; i < NUM_FLOOR_GLASS; i++)
-        glVertex3f(WIN_X + floorGlass[i][0],
+        glVertex3f(WIN_X1 + floorGlass[i][0],
                    0.01f,
-                   WIN_Z1 + floorGlass[i][1]);
+                   WIN_Z + floorGlass[i][1]);
     glEnd();
 
     glEnable(GL_LIGHTING);
 }
 
 /* ---------------------------------------------------------------------
- *  CRIME SCENE  (office goes from x 7 -> 24 and z 0 -> 5)
- *  The body lay on the right side of the office
+ *  CRIME SCENE  (office goes from x 10 -> 21 and z 0 -> 4.5)
+ *  The body lay under the broken window, on the left side of the office.
  * ------------------------------------------------------------------- */
 void drawCrimeScene()
 {
-    drawChalkOutline(20.5f, 2.6f);
+    drawChalkOutline(12.3f, 2.4f);
     drawBrokenWindow();
 }
