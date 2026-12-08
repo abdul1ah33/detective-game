@@ -10,24 +10,46 @@
  * ------------------------------------------------------------------- */
 
 static const Room rooms[] = {
-    //  name         x1    z1    x2    z2       floor colour
-    { "Entrance",   0.0f, 0.0f,  7.0f, 11.0f,  0.55f, 0.50f, 0.45f },  // grey
-    { "Office",     7.0f, 0.0f, 24.0f,  5.0f,  0.45f, 0.30f, 0.18f },  // dark wood
-    { "Main Room",  7.0f, 5.0f, 24.0f, 11.0f,  0.60f, 0.42f, 0.25f },  // light wood
+    //  name           x1     z1     x2     z2      floor colour
+    // (keep the Office as rooms[1]: drawHouse() puts the wood floor on rooms[1])
+    { "Entrance",     3.0f,  0.0f, 10.0f,  4.5f,  0.55f, 0.50f, 0.45f },  // grey
+    { "Office",      10.0f,  0.0f, 21.0f,  4.5f,  0.45f, 0.30f, 0.18f },  // dark wood
+    { "Storage",     21.0f,  0.0f, 28.0f,  4.5f,  0.42f, 0.40f, 0.38f },  // concrete
+    { "Corridor",     3.0f,  4.5f, 28.0f,  6.5f,  0.50f, 0.36f, 0.22f },  // wood
+    { "Dining Room",  3.0f,  6.5f, 21.0f, 12.0f,  0.60f, 0.42f, 0.25f },  // light wood
+    { "Kitchen",     21.0f,  6.5f, 28.0f, 12.0f,  0.75f, 0.75f, 0.72f },  // light tiles
+    { "Balcony",      0.0f,  0.0f,  3.0f, 12.0f,  0.50f, 0.50f, 0.48f },  // stone
+    { "Back Garden",  0.0f, 12.0f, 28.0f, 18.0f,  0.25f, 0.50f, 0.20f },  // grass green
 };
 static const int NUM_ROOMS = sizeof(rooms) / sizeof(rooms[0]);
 
 static const Wall walls[] = {
-    //   x1     z1     x2     z2    door?  from   to
+    //   x1     z1     x2     z2    door?  from   to     (from/to = distance along the wall)
     // --- outside walls ---
-    {  0.0f,  0.0f, 24.0f,  0.0f,  true,  2.5f, 4.5f },  // top (north): FRONT DOOR of the entrance
-    {  0.0f, 11.0f, 24.0f, 11.0f,  false, 0,    0    },  // bottom (south)
-    {  0.0f,  0.0f,  0.0f, 11.0f,  false, 0,    0    },  // left (west)
-    { 24.0f,  0.0f, 24.0f, 11.0f,  false, 0,    0    },  // right (east)
+    {  3.0f,  0.0f, 28.0f,  0.0f,  true,  2.0f, 4.0f },  // top: FRONT DOOR of the entrance (x = 5..7)
+    {  3.0f, 12.0f, 28.0f, 12.0f,  false, 0,    0    },  // bottom (back garden side)
+    { 28.0f,  0.0f, 28.0f, 12.0f,  false, 0,    0    },  // right
+    // left wall: split into 3 pieces, because one wall row can only have one door
+    {  3.0f,  0.0f,  3.0f,  4.5f,  true,  1.5f, 3.0f },  // entrance | balcony     (door at z = 1.5..3)
+    {  3.0f,  4.5f,  3.0f,  6.5f,  false, 0,    0    },  // corridor | balcony     (no door)
+    {  3.0f,  6.5f,  3.0f, 12.0f,  true,  2.0f, 3.5f },  // dining room | balcony  (door at z = 8.5..10)
+    // (the balcony's own outside edges have no walls, only a railing)
 
-    // --- inside walls ---
-    {  7.0f,  0.0f,  7.0f, 11.0f,  true,  7.0f, 9.0f },  // entrance | main room   (door near the policeman)
-    {  7.0f,  5.0f, 24.0f,  5.0f,  true,  3.0f, 5.0f },  // office   / main room   (door at x = 10..12)
+    // --- walls between the top rooms ---
+    { 10.0f,  0.0f, 10.0f,  4.5f,  true,  2.5f, 4.0f },  // entrance | office  (door at z = 2.5..4)
+    { 21.0f,  0.0f, 21.0f,  4.5f,  false, 0,    0    },  // office   | storage
+
+    // --- top wall of the corridor: one piece per room, each with its door ---
+    {  3.0f,  4.5f, 10.0f,  4.5f,  true,  1.0f, 2.5f },  // entrance door (x = 4..5.5)
+    { 10.0f,  4.5f, 21.0f,  4.5f,  true,  8.5f, 10.0f }, // office door   (x = 18.5..20)
+    { 21.0f,  4.5f, 28.0f,  4.5f,  true,  4.5f, 6.0f },  // storage door  (x = 25.5..27)
+
+    // --- bottom wall of the corridor (doors NOT opposite the top doors) ---
+    {  3.0f,  6.5f, 21.0f,  6.5f,  true,  9.0f, 10.5f }, // dining door   (x = 12..13.5)
+    { 21.0f,  6.5f, 28.0f,  6.5f,  true,  1.0f, 2.5f },  // kitchen door  (x = 22..23.5)
+
+    // --- wall between the bottom rooms ---
+    { 21.0f,  6.5f, 21.0f, 12.0f,  true,  2.0f, 3.5f },  // dining | kitchen   (door at z = 8.5..10)
 };
 static const int NUM_WALLS = sizeof(walls) / sizeof(walls[0]);
 
@@ -85,6 +107,38 @@ static void drawWall(const Wall &w, float yBottom, float yTop)
 }
 
 /* ---------------------------------------------------------------------
+ *  BALCONY RAILING
+ *
+ *  The balcony (x 0 -> 3, z 0 -> 12) has no walls on its 3 outside edges.
+ *  Instead: a low railing = thin posts every 0.5 m + one rail on top.
+ *
+ *     ==========================   <- rail (1 m high)
+ *     |  |  |  |  |  |  |  |  |    <- posts
+ * ------------------------------------------------------------------- */
+static void drawBalconyRailing()
+{
+    float h    = 1.0f;    // railing height
+    float post = 0.06f;   // posts are 6 cm x 6 cm
+    float rail = 0.08f;   // the top rail is 8 cm thick
+
+    glColor3f(0.15f, 0.12f, 0.10f);   // dark iron
+
+    // top edge (z = 0) and bottom edge (z = 12): posts along X
+    for (float x = 0.0f; x <= 3.0f; x += 0.5f) {
+        drawBox(x - post / 2, 0, 0.0f  - post / 2,  x + post / 2, h, 0.0f  + post / 2);
+        drawBox(x - post / 2, 0, 12.0f - post / 2,  x + post / 2, h, 12.0f + post / 2);
+    }
+    // left edge (x = 0): posts along Z
+    for (float z = 0.5f; z < 12.0f; z += 0.5f)
+        drawBox(0.0f - post / 2, 0, z - post / 2,  0.0f + post / 2, h, z + post / 2);
+
+    // the 3 rails on top of the posts
+    drawBox(0.0f - rail / 2, h - rail, 0.0f  - rail / 2,  3.0f,           h, 0.0f  + rail / 2);  // top edge
+    drawBox(0.0f - rail / 2, h - rail, 12.0f - rail / 2,  3.0f,           h, 12.0f + rail / 2);  // bottom edge
+    drawBox(0.0f - rail / 2, h - rail, 0.0f,              0.0f + rail / 2, h, 12.0f);             // left edge
+}
+
+/* ---------------------------------------------------------------------
  *  PUBLIC FUNCTIONS
  * ------------------------------------------------------------------- */
 
@@ -116,6 +170,9 @@ void drawHouse()
 
     // walls - gold diamonds on the upper part (see wall_decor.cpp)
     drawDiamonds(walls, NUM_WALLS);
+
+    // the balcony's railing (instead of walls)
+    drawBalconyRailing();
 }
 
 // el function di chatgpt cuz bgd ana bakrah el strings fl C w zehe2t w

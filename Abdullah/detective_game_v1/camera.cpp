@@ -5,8 +5,8 @@
 
 static CameraMode mode = CAM_ORBIT;
 
-static float angle = 0.0f;   // degrees around the house (0 = standing south, looking north)
-static float height = 14.0f;  // how high the camera is
+static float angle    = 0.0f;   // degrees around the house (0 = standing south, looking north)
+static float height   = 14.0f;  // how high the camera is
 static float distance = 18.0f;  // how far from the centre of the house
 
 // the point the orbit and plan views look at (W A S D move it)
@@ -94,8 +94,8 @@ void cameraMove(float forward, float right)
     // don't let the point leave the house (or the office in the office view)
     centerX = clampValue(centerX, 0.0f, HOUSE_WIDTH);
     centerZ = clampValue(centerZ, 0.0f, HOUSE_DEPTH);
-    officeX = clampValue(officeX, 7.5f, 23.5f);
-    officeZ = clampValue(officeZ, 0.5f, 4.5f);
+    officeX = clampValue(officeX, 10.5f, 20.5f);   // office: x 10 -> 21
+    officeZ = clampValue(officeZ, 0.5f, 4.0f);     //         z 0 -> 4.5
 }
 
 void cameraApply()
@@ -113,10 +113,10 @@ void cameraApply()
         float ex = dx + officeDistance * sinf(rad);
         float ez = dz + officeDistance * cosf(rad);
 
-        // keep the eye INSIDE the office (x 7 -> 24, z 0 -> 5), a bit away from
-        // the walls, so the camera never ends up behind a wall
-        ex = clampValue(ex, 7.3f, 23.7f);
-        ez = clampValue(ez, 0.3f, 4.7f);
+        // keep the eye INSIDE the office (x 10 -> 21, z 0 -> 4.5), a bit away
+        // from the walls, so the camera never ends up behind a wall
+        ex = clampValue(ex, 10.3f, 20.7f);
+        ez = clampValue(ez, 0.3f, 4.2f);
 
         gluLookAt(ex, officeHeight, ez,  // eye: on a circle around the point
                   dx, 0.8f,  dz,         // target: the desk top
