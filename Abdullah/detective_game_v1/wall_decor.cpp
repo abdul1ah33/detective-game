@@ -26,8 +26,7 @@ void drawBricks(const Wall walls[], int numWalls)
     //   ___|_____|_____|_____|__
     //
     glDisable(GL_LIGHTING);
-    glColor3f(0.14f, 0.065f, 0.028f); // very dark brown (same as the plank lines in the ai-version)
-    glLineWidth(2.0f);
+    glColor3f(0.14f, 0.065f, 0.028f); // very dark brown
     float brickH = 0.25f;             // brick height  -> 4 rows in the 1 m band
     float brickL = 0.5f;              // brick length
 

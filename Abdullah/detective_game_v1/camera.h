@@ -6,7 +6,7 @@
  *
  * For now there are two modes so you can inspect the building:
  *   1 = ORBIT : look at the house at an angle and rotate around it
- *   2 = PLAN  : look straight down, like the drawing in the notebook
+ *   2 = PLAN  : look straight down
  *
  * Later this file will get a third mode that follows the player
  * (the "camera field of view" box in the drawing).
