@@ -25,6 +25,10 @@ void drawChair(float x, float z);
 // (x, z) = the centre of the desk it stands on.
 void drawComputer(float x, float z);
 
+// a bookshelf full of books, standing with its back against a wall
+// that is on its -Z side (so the books face +Z, into the room)
+void drawBookshelf(float x, float z);
+
 // places all the office pieces inside the Office room
 void drawOfficeFurniture();
 

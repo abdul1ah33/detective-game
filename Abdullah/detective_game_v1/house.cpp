@@ -2,6 +2,7 @@
 #include "house.h"
 #include "shapes.h"
 #include "wall_decor.h"
+#include "floor_decor.h"
 
 /* ---------------------------------------------------------------------
  *  By changing the numbers here, you can reshape the house - nothing else needs
@@ -95,6 +96,10 @@ void drawHouse()
         glColor3f(r.r, r.g, r.b);
         drawBox(r.x1, -0.05f, r.z1, r.x2, 0.0f, r.z2);
     }
+
+    // office floor - wooden planks on top of it (see floor_decor.cpp)
+    // rooms[1] is the Office, so the planks cover exactly that room
+    drawWoodFloor(rooms[1].x1, rooms[1].z1, rooms[1].x2, rooms[1].z2);
 
     // walls - lower part (floor -> 1 m): dark wood brown (same as the ai-version panels)
     glColor3f(0.30f, 0.15f, 0.07f);
