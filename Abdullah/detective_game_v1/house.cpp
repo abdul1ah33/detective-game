@@ -191,3 +191,43 @@ void drawRoomLabels()
     }
     glEnable(GL_LIGHTING);
 }
+
+
+/* ---------------------------------------------------------------------
+ *  COLLISION WITH WALLS  (used by isBlocked() in world.cpp)
+ *
+ *  For every wall in walls[] we work in "wall coordinates":
+ *    along  = how far along the wall the point is
+ *    across = how far the point is from the wall's middle line
+ *  The point touches the wall if it is close enough across it and
+ *  within its length - unless it is inside the door opening.
+ * ------------------------------------------------------------------- */
+bool hitsWall(float x, float z, float radius)
+{
+    float t = WALL_THICKNESS / 2 + radius;   // how close is "touching"
+
+    for (int i = 0; i < NUM_WALLS; i++) {
+        const Wall &w = walls[i];
+        float length = (w.x2 - w.x1) + (w.z2 - w.z1);
+        float along, across;
+
+        if (w.z1 == w.z2) { along = x - w.x1;  across = z - w.z1; }   // wall runs along X
+        else              { along = z - w.z1;  across = x - w.x1; }   // wall runs along Z
+
+        if (across < -t || across > t)        continue;   // too far from the wall
+        if (along < -t || along > length + t) continue;   // past the ends of the wall
+
+        // inside the door opening (with room for the body) -> you can walk through
+        if (w.hasDoor && along > w.doorFrom + radius && along < w.doorTo - radius)
+            continue;
+
+        return true;
+    }
+
+    // balcony railing: left edge (x = 0) and the top/bottom edges (z = 0, z = 12)
+    if (x < 3.0f) {
+        if (x - radius < 0.05f)                       return true;
+        if (z - radius < 0.05f || z + radius > 11.95f) return true;
+    }
+    return false;
+}

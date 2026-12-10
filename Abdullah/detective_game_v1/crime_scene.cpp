@@ -105,12 +105,10 @@ void drawChalkOutline(float x, float z)
  *         11.3                  12.7  -> x (along the wall)
  * ------------------------------------------------------------------- */
 
-// where the window is on the wall
-static const float WIN_Z  = 0.1f;    // inside face of the top wall
-static const float WIN_X1 = 11.3f;   // left edge  (seen from inside the room)
-static const float WIN_X2 = 12.7f;   // right edge
-static const float WIN_Y1 = 1.2f;    // bottom edge (height above the floor)
-static const float WIN_Y2 = 2.4f;    // top edge
+// size of the window (its position comes from the objects[] table in world.cpp)
+static const float WIN_HALF_W = 0.7f;    // half the width -> the window is 1.4 m wide
+static const float WIN_Y1 = 1.2f;        // bottom edge (height above the floor)
+static const float WIN_Y2 = 2.4f;        // top edge
 
 // Glass pieces still stuck in the frame. Every 3 points = 1 triangle.
 // Each point is { x, y } measured from the BOTTOM-LEFT corner of the
@@ -147,8 +145,13 @@ static const float floorGlass[][2] = {
 };
 static const int NUM_FLOOR_GLASS = sizeof(floorGlass) / sizeof(floorGlass[0]);
 
-void drawBrokenWindow()
+void drawBrokenWindow(float x, float z)
 {
+    // the window's edges, worked out from its middle (x) and the wall face (z)
+    float WIN_Z  = z;                  // inside face of the wall
+    float WIN_X1 = x - WIN_HALF_W;     // left edge  (seen from inside the room)
+    float WIN_X2 = x + WIN_HALF_W;     // right edge
+
     // 1) the wooden frame: 4 boxes around the window.
     //    They stick out 'depth' from the wall (toward +Z, into the room), so
     //    they make a deep "box" around the glass -> the glass looks set back
@@ -193,14 +196,4 @@ void drawBrokenWindow()
     glEnd();
 
     glEnable(GL_LIGHTING);
-}
-
-/* ---------------------------------------------------------------------
- *  CRIME SCENE  (office goes from x 10 -> 21 and z 0 -> 4.5)
- *  The body lay under the broken window, on the left side of the office.
- * ------------------------------------------------------------------- */
-void drawCrimeScene()
-{
-    drawChalkOutline(12.3f, 2.4f);
-    drawBrokenWindow();
 }

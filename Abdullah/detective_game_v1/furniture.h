@@ -2,7 +2,8 @@
 #define FURNITURE_H
 
 /*
- * furniture.h - furniture pieces, every one built only from drawBox().
+ * furniture.h - furniture pieces, built from drawBox()
+ *               (and drawCylinder / drawSphere for the plants).
  *
  * Each function takes a position (x, z) on the floor = the CENTRE of the
  * piece, so to move a piece you only change those two numbers.
@@ -29,7 +30,9 @@ void drawComputer(float x, float z);
 // that is on its -Z side (so the books face +Z, into the room)
 void drawBookshelf(float x, float z);
 
-// places all the office pieces inside the Office room
-void drawOfficeFurniture();
+// a potted plant: a pot (cylinder) with a green bush (sphere) on top
+void drawPlant(float x, float z);
+
+// (where each piece stands is decided in the objects[] table in world.cpp)
 
 #endif

@@ -46,6 +46,8 @@
 		<Unit filename="camera.h" />
 		<Unit filename="crime_scene.cpp" />
 		<Unit filename="crime_scene.h" />
+		<Unit filename="floor_decor.cpp" />
+		<Unit filename="floor_decor.h" />
 		<Unit filename="furniture.cpp" />
 		<Unit filename="furniture.h" />
 		<Unit filename="house.cpp" />

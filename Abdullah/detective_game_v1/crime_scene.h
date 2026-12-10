@@ -6,17 +6,17 @@
  *
  *   - the white chalk outline of the victim on the office floor
  *     (the body itself was taken away, only the outline is left)
- *   - a broken window on the office's right wall, with glass on the floor
+ *   - a broken window on the office's top wall, with glass on the floor
  */
 
 // draws the chalk outline, (x, z) = the centre of the body on the floor
 void drawChalkOutline(float x, float z);
 
-// the broken window on the right (east) wall of the office,
-// with glass pieces on the floor under it
-void drawBrokenWindow();
+// a broken window on a wall whose inside face is at z (a wall along X,
+// the room is on its +Z side), with glass pieces on the floor under it.
+// x = the middle of the window along the wall.
+void drawBrokenWindow(float x, float z);
 
-// places everything of the crime scene inside the Office
-void drawCrimeScene();
+// (where they are is decided in the objects[] table in world.cpp)
 
 #endif

@@ -17,4 +17,14 @@
 void drawBox(float x1, float y1, float z1,
              float x2, float y2, float z2);
 
+// Draws a solid ball with its centre at (x, y, z).
+void drawSphere(float x, float y, float z, float radius);
+
+// Draws a standing cylinder: its bottom circle is centred at (x, y, z)
+// and it goes UP by 'height'. The top is closed with a flat disk.
+// If bottomR and topR are different, it gets wider or narrower going up
+// (like a flower pot).
+void drawCylinder(float x, float y, float z,
+                  float bottomR, float topR, float height);
+
 #endif

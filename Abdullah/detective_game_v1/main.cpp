@@ -19,8 +19,7 @@
 #include <cstdlib>
 #include "camera.h"
 #include "house.h"
-#include "furniture.h"
-#include "crime_scene.h"
+#include "world.h"
 
 static int winW = 1000, winH = 650;
 
@@ -85,8 +84,7 @@ static void display()
 
     // 4) the world
     drawHouse();
-    drawOfficeFurniture();
-    drawCrimeScene();
+    drawWorld();          // furniture, plants, crime scene (see world.cpp)
     drawRoomLabels();
 
     // 5) text overlay

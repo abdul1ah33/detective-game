@@ -200,21 +200,33 @@ void drawBookshelf(float x, float z)
 }
 
 
-/* ---------------------------------------------------------------------
- *  OFFICE  (room goes from x 10 -> 21 and z 0 -> 4.5)
- *  Change the numbers here to move things around.
- * ------------------------------------------------------------------- */
-void drawOfficeFurniture()
+/* ======================================================================
+ *  PLANT
+ *
+ *         .-~~~-.
+ *        (       )      <- green bush: a sphere
+ *         '-._.-'
+ *        |=======|      <- darker rim at the top of the pot
+ *         \     /       <- pot: a cylinder, wider at the top
+ *          \___/
+ * ====================================================================== */
+void drawPlant(float x, float z)
 {
-    float deskX = 15.5f;   // middle of the office, left-right
-    float deskZ = 1.2f;    // close to the top (north) wall
+    float potH = 0.45f;    // pot height
 
-    drawDesk(deskX, deskZ);
-    drawComputer(deskX, deskZ);
-    drawChair(deskX, deskZ + 0.85f);   // in front of the desk
+    // pot: narrower at the bottom (0.18) than at the top (0.25)
+    glColor3f(0.75f, 0.40f, 0.18f);                 // terracotta orange
+    drawCylinder(x, 0.0f, z, 0.18f, 0.25f, potH);
 
-    // bookshelf to the right of the desk, against the top (north) wall.
-    // the wall's inside face is at z = 0.1 and the shelf is 0.36 deep,
-    // so its centre is at z = 0.1 + 0.18 = 0.28 (+ 1 cm so it doesn't touch)
-    drawBookshelf(18.2f, 0.29f);
+    // rim: a short, slightly wider ring at the top of the pot
+    glColor3f(0.60f, 0.30f, 0.13f);                 // darker orange
+    drawCylinder(x, potH - 0.08f, z, 0.26f, 0.27f, 0.08f);
+
+    // soil: a thin dark disk just above the rim
+    glColor3f(0.20f, 0.12f, 0.06f);
+    drawCylinder(x, potH, z, 0.24f, 0.24f, 0.01f);
+
+    // bush: a green ball sitting on the pot
+    glColor3f(0.15f, 0.50f, 0.18f);
+    drawSphere(x, potH + 0.3f, z, 0.37f);
 }
