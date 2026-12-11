@@ -2,8 +2,10 @@
 #include <cmath>
 #include "camera.h"
 #include "house.h"
+#include "characters.h"   // the player position, for the player camera
 
-static CameraMode mode = CAM_ORBIT;
+static CameraMode mode = CAM_PLAYER;   // the game opens in the player camera
+cameraMode status = defaultCam;        // close-up state (see camera.h)
 
 static float angle    = 0.0f;   // degrees around the house (0 = standing south, looking north)
 static float height   = 14.0f;  // how high the camera is
@@ -29,7 +31,7 @@ static float clampValue(float v, float min, float max)
     return v;
 }
 
-// getter w setter for cameraModes (Orbit, Plan)
+// getter w setter for cameraModes (Player, Orbit, Plan, Office)
 void cameraSetMode(CameraMode m) { mode = m; }
 CameraMode cameraGetMode()       { return mode; }
 
@@ -100,6 +102,26 @@ void cameraMove(float forward, float right)
 
 void cameraApply()
 {
+    // case 0 = behind the player, cases 1..5 = close-up of a character
+    if (mode == CAM_PLAYER) {
+        switch(status)
+        {
+            case 0: gluLookAt(player.x, 9.0f, player.z + 6.0f,
+                    player.x, 1.2f, player.z, 0.0f, 1.0f, 0.0f); break;
+            case 1: gluLookAt(policeman.x, 1.8f, policeman.z + 2, policeman.x, 1.8f, policeman.z, 0.0f, 1.0f, 0.0f);
+                    break;
+            case 2: gluLookAt(butler.x - 2, 1.8f, butler.z, butler.x, 1.8f, butler.z, 0.0f, 1.0f, 0.0f);
+                    break;
+            case 3: gluLookAt(wife.x, 1.8f, wife.z + 2, wife.x, 1.8f, wife.z, 0.0f, 1.0f, 0.0f);
+                    break;
+            case 4: gluLookAt(miller.x + 2, 1.8f, miller.z, miller.x, 1.8f, miller.z, 0.0f, 1.0f, 0.0f);
+                    break;
+            case 5: gluLookAt(bell.x, 1.8f, bell.z + 2, bell.x, 1.8f, bell.z, 0.0f, 1.0f, 0.0f);
+                    break;
+        }
+        return;
+    }
+
     // the point we look at (moved with W A S D)
     float cx = centerX;
     float cz = centerZ;

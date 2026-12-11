@@ -4,16 +4,28 @@
 /*
  * camera.h - where we look at the scene from.
  *
- * For now there are two modes so you can inspect the building:
- *   1 = ORBIT : look at the house at an angle and rotate around it
- *   2 = PLAN  : look straight down
- *
- * Later this file will get a third mode that follows the player
- * (the "camera field of view" box in the drawing).
+ * There are four modes:
+ *   1 = PLAYER : follows the player from above and behind (the game starts in it)
+ *   2 = ORBIT  : look at the house at an angle and rotate around it
+ *   3 = PLAN   : look straight down
+ *   4 = OFFICE : stand inside the office behind the chair, looking at the desk
  */
 
-// 3 = OFFICE : stand inside the office behind the chair, looking at the desk
-enum CameraMode { CAM_ORBIT, CAM_PLAN, CAM_OFFICE };
+// CAM_PLAYER  : above and behind the player (the game starts in it)
+enum CameraMode { CAM_PLAYER, CAM_ORBIT, CAM_PLAN, CAM_OFFICE };
+
+// close-ups inside the player camera:
+// 0 = normal player camera, 1..5 = looking at the character you talk to
+typedef enum {
+    defaultCam = 0,
+    policeCloseup = 1,
+    butlerCloseup = 2,
+    wifeCloseup = 3,
+    millerCloseup = 4,
+    bellCloseup = 5
+    } cameraMode;
+
+extern cameraMode status;   // created in camera.cpp, changed by the E key in main.cpp
 
 void cameraSetMode(CameraMode mode);
 CameraMode cameraGetMode();

@@ -2,17 +2,25 @@
  * Detective Game : the building structure
  *
  * Files so far:
- *   main.cpp    - window, input, the main draw loop      (this file)
- *   shapes.*    - basic shapes (drawBox)
- *   house.*     - rooms + walls of the mansion
- *   camera.*    - where we look from
+ *   main.cpp        - window, input, the main draw loop      (this file)
+ *   shapes.*        - basic shapes (drawBox, drawSphere, drawCylinder)
+ *   house.*         - rooms + walls of the mansion
+ *   wall_decor.*    - bricks and wallpaper on the walls
+ *   floor_decor.*   - wooden floor of the office
+ *   furniture.*     - desk, chair, computer, bookshelf, plants, kitchen
+ *   crime_scene.*   - chalk outline + broken window
+ *   world.*         - the table with every object's position
+ *   characters.*    - the player and the other characters
+ *   camera.*        - where we look from
  *
  * Controls:
- *   1 / 2        orbit view / plan (top-down) view
- *   Left/Right   rotate around the house   (orbit view)
- *   Up/Down      camera higher / lower     (orbit view)
- *   + / -        zoom in / out             (orbit view)
- *   Esc          quit
+ *   1 / 2 / 3 / 4  player / orbit / plan (top-down) / office view
+ *   W A S D        move the player (player view) or the camera (other views)
+ *   E              talk to a character near you / leave the talk (player view)
+ *   Left/Right     rotate around the house   (orbit view)
+ *   Up/Down        camera higher / lower     (orbit view)
+ *   + / -          zoom in / out             (orbit view)
+ *   Esc            quit
  */
 
 #include <GL/glut.h>
@@ -116,12 +124,13 @@ static void drawHelp()
     glDisable(GL_LIGHTING);
     glDisable(GL_DEPTH_TEST);
     glColor3f(1, 1, 0.6f);
-    const char *title = "ORBIT VIEW";
+    const char *title = "PLAYER VIEW";
+    if (cameraGetMode() == CAM_ORBIT)  title = "ORBIT VIEW";
     if (cameraGetMode() == CAM_PLAN)   title = "PLAN VIEW (top-down)";
     if (cameraGetMode() == CAM_OFFICE) title = "OFFICE VIEW (close-up)";
     drawText(10, 20, title);
     glColor3f(0.9f, 0.9f, 0.9f);
-    drawText(10, 40, "1 = orbit   2 = plan   3 = office   WASD = move   arrows = rotate/tilt   +/- = zoom   Esc = quit");
+    drawText(10, 40, "1 = player   2 = orbit   3 = plan   4 = office   WASD = move   arrows = rotate/tilt   +/- = zoom   Esc = quit");
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_LIGHTING);
 
@@ -151,6 +160,26 @@ void drawSquare(float x, float y, float len, float r, float g, float b) //draw a
     glEnd();
 }
 /* */
+
+/* text helpers */
+void printSome(char *str, int x, int y, float r, float g, float b)
+{
+    glColor3f(r, g, b);
+    glRasterPos2d(x, y);
+    for(int i=0; i<strlen(str); i++)
+        glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, str[i]);
+}
+
+void drawSquare(float x, float y, float len, float r, float g, float b) //draw a background to make reading text easier
+{
+    glColor3f(r, g, b);
+    glBegin(GL_QUADS);
+        glVertex2d(x-10, y-10);
+        glVertex2d(x+len, y-10);
+        glVertex2d(x+len, y+15);
+        glVertex2d(x-10, y+15);
+    glEnd();
+}
 
 /* ---------- GLUT callbacks ---------- */
 
@@ -195,14 +224,67 @@ static void display()
     drawRoomLabels();
 
     // the characters
-    drawCharacter(&player);
+    if(status == 0) drawCharacter(&player);   // hide the player in a close-up
     for(int i = 0; i < 5; i++)
     {
         drawCharacter(&chars[i]);
     }
 
     // 5) text overlay
-    //drawHelp();
+    drawHelp();
+
+    // text: "Press [E]" + what the characters say
+    glMatrixMode(GL_PROJECTION);
+    glPushMatrix();
+    glLoadIdentity();
+    gluOrtho2D(0, 700, 0, 700);
+
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+    glLoadIdentity();
+
+    glDisable(GL_DEPTH_TEST);
+
+    for(int i = 0; i < 5; i++) {
+        if(fabs(player.x - chars[i].x) <= 1.5
+            && fabs(player.z - chars[i].z) <=1.5
+            && status == 0)
+        {
+            drawSquare(320, 50, 120, 0.0f, 0.0f, 0.0f);
+            printSome("Press [E] to interact", 320, 50, 1.0, 1.0, 1.0);
+        }
+    }
+
+    switch(status)
+    {
+        case 1: printSome("Chief Jones:", 450, 390, 0.0f, 0.0f, 0.0f);
+                printSome("Hello There", 450, 370, 0.0f, 0.0f, 0.0f);
+                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
+                break;
+        case 2: printSome("Butler Albert:", 450, 390, 0.0f, 0.0f, 0.0f);
+                printSome("Welcome To The Game", 450, 370, 0.0f, 0.0f, 0.0f);
+                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
+                break;
+        case 3: printSome("Mrs. Smith:", 450, 390, 0.0f, 0.0f, 0.0f);
+                printSome("This Is The Initial Character Test", 450, 370, 0.0f, 0.0f, 0.0f);
+                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
+                break;
+        case 4: printSome("Mr. Miller:", 450, 390, 0.0f, 0.0f, 0.0f);
+                printSome("I Don't Know What Other Test Text To Add", 450, 370, 0.0f, 0.0f, 0.0f);
+                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
+                break;
+        case 5: printSome("Miss Bell:", 450, 390, 0.0f, 0.0f, 0.0f);
+                printSome("Seeing My Ideas Come To Life Is Fun!", 450, 370, 0.0f, 0.0f, 0.0f);
+                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
+                break;
+    }
+
+    glEnable(GL_DEPTH_TEST);
+
+    glPopMatrix();
+    glMatrixMode(GL_PROJECTION);
+    glPopMatrix();
+    glMatrixMode(GL_MODELVIEW);
 
     /* same here
     glMatrixMode(GL_PROJECTION);
@@ -272,16 +354,70 @@ static void keyboard(unsigned char key, int, int)
 {
     switch (key) {
         case 27:  exit(0);                        break;  // Esc : tbh idk why esc is 27
-        case '1': cameraSetMode(CAM_ORBIT);       break;
-        case '2': cameraSetMode(CAM_PLAN);        break;
-        case '3': cameraSetMode(CAM_OFFICE);      break;
+        case '1': cameraSetMode(CAM_PLAYER);      break;
+        case '2': cameraSetMode(CAM_ORBIT);       break;
+        case '3': cameraSetMode(CAM_PLAN);        break;
+        case '4': cameraSetMode(CAM_OFFICE);      break;
         case '+':
         case '=': cameraZoom(-1.0f);              break;
         case '-': cameraZoom(1.0f);               break;
-        case 'w': case 'W': cameraMove( 1, 0);    break;  // forward
-        case 's': case 'S': cameraMove(-1, 0);    break;  // backward
-        case 'a': case 'A': cameraMove(0, -1);    break;  // left
-        case 'd': case 'D': cameraMove(0,  1);    break;  // right
+    }
+
+    if (cameraGetMode() == CAM_PLAYER) {
+        // W A S D: move the player,  E: talk to a character near you
+        float step = 0.15f;
+
+        if(status == 0) {
+            float nextX = player.x;
+            float nextZ = player.z;
+            float nextYaw = player.yaw;
+            bool moving = false;
+
+            switch (key) {
+                case 'w': case 'W': nextZ -= step; nextYaw = 180.0f; moving = true; break;
+                case 's': case 'S': nextZ += step; nextYaw =   0.0f; moving = true; break;
+                case 'a': case 'A': nextX -= step; nextYaw = 270.0f; moving = true; break;
+                case 'd': case 'D': nextX += step; nextYaw =  90.0f; moving = true; break;
+                case 'e': case 'E':
+                if (fabsf(player.x - policeman.x) <= 1.5f
+                    && fabsf(player.z - policeman.z) <= 1.5f) {
+                    status = policeCloseup;
+                    }
+                else if(fabsf(player.x - butler.x) <= 1.5f
+                    && fabsf(player.z - butler.z) <= 1.5f) {
+                    status = butlerCloseup;
+                    }
+                else if(fabsf(player.x - wife.x) <= 1.5f
+                    && fabsf(player.z - wife.z) <= 1.5f) {
+                    status = wifeCloseup;
+                    }
+                else if(fabsf(player.x - miller.x) <= 1.5f
+                    && fabsf(player.z - miller.z) <= 1.5f) {
+                    status = millerCloseup;
+                    }
+                else if(fabsf(player.x - bell.x) <= 1.5f
+                    && fabsf(player.z - bell.z) <= 1.5f) {
+                    status = bellCloseup;
+                    }
+                break;
+            }
+            if (moving && !isBlocked(nextX, nextZ, 0.25f)
+                                     && nextX > 0 && nextX < 28
+                                     && nextZ > 0 && nextZ < 18) {
+                player.x = nextX;
+                player.z = nextZ;
+                player.yaw = nextYaw;
+            }
+        }
+        else if(status != 0 && key == 'e') status = defaultCam;
+    } else {
+        // W A S D: move the camera (orbit / plan / office views)
+        switch (key) {
+            case 'w': case 'W': cameraMove( 1, 0);    break;  // forward
+            case 's': case 'S': cameraMove(-1, 0);    break;  // backward
+            case 'a': case 'A': cameraMove(0, -1);    break;  // left
+            case 'd': case 'D': cameraMove(0,  1);    break;  // right
+        }
     }
     glutPostRedisplay();
 }
