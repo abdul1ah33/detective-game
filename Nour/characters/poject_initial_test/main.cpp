@@ -2,19 +2,34 @@
 #include<math.h>
 
 typedef enum {
-    defaultCam = 0,
+    defaultW = 0,
     policeCloseup = 1,
     butlerCloseup = 2,
     wifeCloseup = 3,
     millerCloseup = 4,
-    bellCloseup = 5
+    bellCloseup = 5,
+    defaultA = 6,
+    defaultS = 7,
+    defaultD = 8
     } cameraMode;
 
-cameraMode status = defaultCam;
+cameraMode status = defaultW;
 
 typedef struct {
     float r, g, b;
 } Color;
+
+typedef struct {
+    char *description;
+    bool done;
+    int currentStep;
+    int maxSteps;
+} questObjective;
+
+questObjective quests[] = {{"Talk to the Chief of Police", false, 0, 1}, {"Examine the office", false, 0, 3},
+                           {"Question the suspects in the Dining Room", false, 0, 4}};
+
+int activeQuest = 0;
 
 typedef struct {
     float x, z;  //where the character is standing
@@ -89,6 +104,70 @@ Character bell = {
 
 Character chars[] = {policeman, butler, wife, miller, bell};
 char* inventory[10] = {};
+char* policeDialogue1[] = {"Hello, Mr Detective. We are very glad you arrived.", "This is the situation so far:",
+                            "A businessman named Mr Smith had invited two of his co-workers - Mr Miller and Ms Bell - to a meeting over dinner.",
+                            "After dinner, he had gone to retrieve something from his office, when the lights went out.",
+                            "We found a servant who had died of poisoning near the electricity breaker.",
+                            "We suspect someone had bribed her to cut the power then wanted to silence her for good.",
+                            "Not too long afterwards, the backup generators started up.",
+                            "This was followed by the sound of Mr Smith's office window breaking.",
+                            "But, by the time the butler made it into the office, all he found was his dead employer.",
+                            "We have narrowed down the suspects to these four:", "The two guests, the butler, and Mr Smith's wife.",
+                            "You can go ahead and start investigating the scene of the crime.",
+                            "Then you can question the suspects. They are all waiting for you in the dining room."}; //13 lines
+
+char* butlerDialogue[] = {"Butler Albert: Hello, I am the Smiths' butler, Albert.", "Detective: Where were you around the time the crime took place?",
+                          "Butler Albert: As you may already know, our two guests were invited for dinner.",
+                          "Butler Albert: After the kitchen staff were done cleaning up, I sent them home.",
+                          "Butler Albert: I was checking on everything one last time when the power cut out.",
+                          "Butler Albert: I didn't think much of it, as that has been happening often as of late, with the nearby renovations.",
+                          "Butler Albert: And it's usually at most a few minutes before the backup generators start up.",
+                          "Butler Albert: So, I carried on with my inspections, using my phone's flashlight.",
+                          "Butler Albert: Then I heard the sound of glass breaking, and I rushed to check each room to find the source.",
+                          "Butler Albert: By the time I arrived at the office, it was only Mr Smith's body there.",
+                          "Detective: I was told the power issue was caused by a servant?",
+                          "Butler Albert: I have no comment, as the police were the first to enter the storage room and find her.",
+                          "Detective: I heard from the Chief you were wearing gloves?", "Butler Albert: Yes, I always have them on for sanitary purposes.",
+                          "Butler Albert: After all, it is a butler's job to look after his employers' household affairs.",
+                          "Detective: Do you know if Mr Smith had anyone who would want him gone?",
+                          "Butler Albert: I do not know much about his work, but I can tell you he had always been a generous man.",
+                          "Butler Albert: The last thing he would do every day was to feed the seven cats that live near the gates.",
+                          "Butler Albert: His day would only end after he had found all seven of them.",
+                          "Detective: And do you suspect anyone?", "Butler Albert: I cannot claim to know the two guests enough to judge either of them.",
+                          "Butler Albert: And I would never speak ill of someone I work for."}; //22 lines
+
+char* wifeDialogue[] = {"Detective: Where were you around the time the crime took place?",
+                        "Mrs Smith: I was taking a walk in the backyard garden, tending to the flowers.",
+                        "Mrs Smith: I don't much like being around when my husband is having a business meeting.",
+                        "Mrs Smith: It was our butler, Albert, who fetched me in a panic after having found my husband.",
+                        "Detective: I heard it was one of your servants who cut the electricity?",
+                        "Mrs Smith: Yes. Poor girl had taken on this job out of desperation.",
+                        "Mrs Smith: She was on a tight deadline to help her parents pay off their debt.",
+                        "Mrs Smith: Though I never thought she would even accept a bribe for it.",
+                        "Mrs Smith: I guess a human forced into a corner wouldn't care for morality when fighting back.",
+                        "Detective: I was told you were wearing gloves tonight?", "Mrs Smith: I usually do, I like to fit them with my outfits.",
+                        "Detective: I noticed you aren't wearing a wedding ring. Could such a rich man not afford one to your liking?",
+                        "*She clenches her hands together, her eyes lowering to them as her expression turns melancholic.*",
+                        "Mrs Smith: Not at all. I...", "Mrs Smith: Our marriage was arranged against my will.",
+                        "Detective: Did he not treat you well?", "Mrs Smith: He did.",
+                        "Mrs Smith: And, every morning, he would make sure that the very first thing he always did",
+                        "Mrs Smith: Was to list four things that made him happy, and I was always one of those four.",
+                        "Mrs Smith: This seemed to be such an important thing for him. Though I never understood it.",
+                        "Mrs Smith: But still, I grew to respect him over the years.",
+                        "Mrs Smith: It is mostly out of resentment towards my own parents that I can't bring myself to wear the ring.",
+                        "Detective: Do you know if he had anyone who would want him gone?",
+                        "Mrs Smith: He never shared much with me about his work, and I never cared enough about it to ask.",
+                        "Detective: Do you suspect anyone?",
+                        "Mrs Smith: Albert has been loyally at my husband's side since the very beginning.",
+                        "Mrs Smith: Even after what happened to his son.",
+                        "Mrs Smith: The other two though, my husband seemed quite wary around both.",
+                        "Detective: What happened to the butler's son?",
+                        "Mrs Smith: He lost his life while working in one of my husband's more dangerous factories.",
+                        "Mrs Smith: It was awful, and I felt even worse every time I noticed the sadness in Albert's every move."}; //31 lines
+
+int policeCount = 0;
+int butlerCount = 0;
+int wifeCount = 0;
 
 /* some basic functions for quickly drawing shapes */
 static void cubeAt(float x, float y, float z,
@@ -242,7 +321,42 @@ void keyboard(unsigned char key, int x, int y)
 
     if(key == 27) exit(0); //esc
 
-    if(status == 0) {
+    if(key == 32)
+    {
+        switch(status){
+        case 1: if(policeCount >= 12)
+        {
+            status = defaultW;
+            policeCount = 0;
+            glutPostRedisplay();
+            return;
+            }
+        policeCount++;
+        glutPostRedisplay(); break;
+
+        case 2: if(butlerCount >= 21)
+        {
+            status = defaultW;
+            butlerCount = 0;
+            glutPostRedisplay();
+            return;
+        }
+        butlerCount++;
+        glutPostRedisplay(); break;
+
+        case 3: if(wifeCount >= 30)
+        {
+            status = defaultW;
+            wifeCount = 0;
+            glutPostRedisplay();
+            return;
+        }
+        wifeCount++;
+        glutPostRedisplay(); break;
+    }
+    }
+
+    if(status == 0 || status == 6 || status == 7 || status == 8) {
     switch (key) {
     case 'w': case 'W': player.z -= step; player.yaw = 180.0f; break;
     case 's': case 'S': player.z += step; player.yaw =   0.0f; break;
@@ -272,7 +386,7 @@ void keyboard(unsigned char key, int x, int y)
         break;
         }
     }
-    else if(status != 0 && key == 'e') status = defaultCam;
+    else if(status != 0 && key == 'e') status = defaultW;
 
     glutPostRedisplay();
 }
@@ -315,6 +429,12 @@ void display(void)
                 break;
         case 5: gluLookAt(bell.x, 1.8f, bell.z + 2, bell.x, 1.8f, bell.z, 0.0f, 1.0f, 0.0f);
                 break;
+        case 6: gluLookAt(player.x - 6.0f, 9.0f, player.z, player.x, 1.2f, player.z, 0.0f, 1.0f, 0.0f);
+                break;
+        case 7: gluLookAt(player.x, 9.0f, player.z - 6.0f, player.x, 1.2f, player.z, 0.0f, 1.0f, 0.0f);
+                break;
+        case 8: gluLookAt(player.x + 6.0f, 9.0f, player.z, player.x, 1.2f, player.z, 0.0f, 1.0f, 0.0f);
+                break;
     }
 
     /* ground plane: a huge flat cube */
@@ -355,17 +475,36 @@ void display(void)
 
     switch(status)
     {
-        case 1: printSome("Chief Jones:", 450, 390, 0.0f, 0.0f, 0.0f);
-                printSome("Hello There", 450, 370, 0.0f, 0.0f, 0.0f);
-                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
+        case 1: if(policeCount > 12) policeCount = 12;
+                glColor3f(0.0f, 0.0f, 0.0f);
+                glBegin(GL_QUADS);
+                    glVertex2d(10, 38); glVertex2d(680, 38);
+                    glVertex2d(680, 82); glVertex2d(10, 82);
+                glEnd();
+                printSome("Chief Jones:", 15, 70, 1.0f, 1.0f, 1.0f);
+                printSome(policeDialogue1[policeCount], 15, 50, 1.0f, 1.0f, 1.0f);
+                drawSquare(220, 22.5, 290, 0.0f, 0.0f, 0.0f);
+                printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
                 break;
-        case 2: printSome("Butler Albert:", 450, 390, 0.0f, 0.0f, 0.0f);
-                printSome("Welcome To The Game", 450, 370, 0.0f, 0.0f, 0.0f);
-                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
+        case 2: if(butlerCount > 21) butlerCount = 21;
+                glColor3f(0.0f, 0.0f, 0.0f);
+                glBegin(GL_QUADS);
+                    glVertex2d(10, 38); glVertex2d(680, 38);
+                    glVertex2d(680, 82); glVertex2d(10, 82);
+                glEnd();
+                printSome(butlerDialogue[butlerCount], 15, 60, 1.0f, 1.0f, 1.0f);
+                drawSquare(220, 22.5, 290, 0.0f, 0.0f, 0.0f);
+                printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
                 break;
-        case 3: printSome("Mrs. Smith:", 450, 390, 0.0f, 0.0f, 0.0f);
-                printSome("This Is The Initial Character Test", 450, 370, 0.0f, 0.0f, 0.0f);
-                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
+        case 3: if(wifeCount > 30) butlerCount = 30;
+                glColor3f(0.0f, 0.0f, 0.0f);
+                glBegin(GL_QUADS);
+                    glVertex2d(10, 38); glVertex2d(680, 38);
+                    glVertex2d(680, 82); glVertex2d(10, 82);
+                glEnd();
+                printSome(wifeDialogue[wifeCount], 15, 60, 1.0f, 1.0f, 1.0f);
+                drawSquare(220, 22.5, 290, 0.0f, 0.0f, 0.0f);
+                printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
                 break;
         case 4: printSome("Mr. Miller:", 450, 390, 0.0f, 0.0f, 0.0f);
                 printSome("I Don't Know What Other Test Text To Add", 450, 370, 0.0f, 0.0f, 0.0f);
