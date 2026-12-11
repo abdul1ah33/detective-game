@@ -1,0 +1,59 @@
+#ifndef FURNITURE_H
+#define FURNITURE_H
+
+/*
+ * furniture.h - furniture pieces, built from drawBox()
+ *               (and drawCylinder / drawSphere for the plants).
+ *
+ * Each function takes a position (x, z) on the floor = the CENTRE of the
+ * piece, so to move a piece you only change those two numbers.
+ *
+ * All pieces "face" -Z (toward the top of the plan / the north wall):
+ *   - the desk's front edge (where you sit) is on its +Z side
+ *   - the chair's backrest is on its +Z side, so you sit facing -Z
+ *   - the monitor's screen points toward +Z (toward the chair)
+ */
+
+const float DESK_HEIGHT = 0.76f;   // height of the desk top surface (metres)
+
+// a desk: a flat top on 4 legs
+void drawDesk(float x, float z);
+
+// a simple chair: a seat on 4 legs with a backrest
+void drawChair(float x, float z);
+
+// a computer: monitor + stand + keyboard on the desk, PC tower under it.
+// (x, z) = the centre of the desk it stands on.
+void drawComputer(float x, float z);
+
+// a bookshelf full of books, standing with its back against a wall
+// that is on its -Z side (so the books face +Z, into the room)
+void drawBookshelf(float x, float z);
+
+// a potted plant: a pot (cylinder) with a green bush (sphere) on top
+void drawPlant(float x, float z);
+
+/* ---------------- KITCHEN ----------------
+ * These three take an extra 'turn' (in degrees, around the Y axis).
+ *   turn =   0 -> back against a wall on the -Z side, front looks +Z
+ *   turn = -90 -> back against a wall on the +X side, front looks -X
+ *   turn =  90 -> back against a wall on the -X side, front looks +X
+ *   turn = 180 -> back against a wall on the +Z side, front looks -Z
+ */
+const float COUNTER_HEIGHT = 0.90f;   // height of the kitchen worktop
+const float CUPBOARD_WIDTH = 0.80f;   // every cupboard / the oven is 0.8 wide
+const float CUPBOARD_DEPTH = 0.60f;   //                          and 0.6 deep
+
+// a tall white fridge: freezer door on top, big door below
+void drawFridge(float x, float z, float turn);
+
+// a floor cupboard: two doors with handles, a worktop on top
+void drawCupboard(float x, float z, float turn);
+
+// an oven, same size as a cupboard: cooktop with 4 burners on top,
+// black front with 4 yellow knobs and a grey glass window
+void drawOven(float x, float z, float turn);
+
+// (where each piece stands is decided in the objects[] table in world.cpp)
+
+#endif

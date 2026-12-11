@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="detective_game_v1" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="Debug">
+				<Option output="bin/Debug/detective_game_v1" prefix_auto="1" extension_auto="1" />
+				<Option working_dir="$(#glut)/bin" />
+				<Option object_output="obj/Debug/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-g" />
+				</Compiler>
+			</Target>
+			<Target title="Release">
+				<Option output="bin/Release/detective_game_v1" prefix_auto="1" extension_auto="1" />
+				<Option working_dir="$(#glut)/bin" />
+				<Option object_output="obj/Release/" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-O2" />
+				</Compiler>
+				<Linker>
+					<Add option="-s" />
+				</Linker>
+			</Target>
+		</Build>
+		<Compiler>
+			<Add option="-Wall" />
+			<Add directory="$(#glut.include)" />
+		</Compiler>
+		<Linker>
+			<Add library="freeglut" />
+			<Add library="opengl32" />
+			<Add library="glu32" />
+			<Add library="winmm" />
+			<Add library="gdi32" />
+			<Add directory="$(#glut.lib)" />
+		</Linker>
+		<Unit filename="camera.cpp" />
+		<Unit filename="camera.h" />
+		<Unit filename="crime_scene.cpp" />
+		<Unit filename="crime_scene.h" />
+		<Unit filename="floor_decor.cpp" />
+		<Unit filename="floor_decor.h" />
+		<Unit filename="furniture.cpp" />
+		<Unit filename="furniture.h" />
+		<Unit filename="house.cpp" />
+		<Unit filename="house.h" />
+		<Unit filename="main.cpp" />
+		<Unit filename="shapes.cpp" />
+		<Unit filename="shapes.h" />
+		<Unit filename="wall_decor.cpp" />
+		<Unit filename="wall_decor.h" />
+		<Unit filename="world.cpp" />
+		<Unit filename="world.h" />
+		<Extensions />
+	</Project>
+</CodeBlocks_project_file>
