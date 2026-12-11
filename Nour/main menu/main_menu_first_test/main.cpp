@@ -106,6 +106,20 @@ void transparentCircle(float cx, float cy, float r, int seg, float red, float gr
     glDisable(GL_BLEND);
 }
 
+void hollowCircle(float cx, float cy, float r, int num_segments, float red, float g, float b)
+{
+    glColor3f(red, g, b);
+    glBegin(GL_LINE_LOOP);
+        for(int i=0; i<num_segments; i++)
+        {
+            float theta = 2.0f * 3.1415926f * float(i) / float(num_segments);
+            float x = r * cosf(theta);
+            float y = r * sinf(theta);
+            glVertex2f(x+cx, y+cy);
+        }
+    glEnd();
+}
+
 void drawStickyNotes(void)
 {
     glColor3f(0.53f, 0.41f, 0.2f); //bottom left brown
@@ -345,6 +359,145 @@ void drawStickyNotes(void)
     drawCircle(93, 58, 0.5, 20, 0.7, 0.7, 0.7); drawCircle(41.5, 77.5, 0.5, 20, 0.7, 0.7, 0.7);
 }
 
+void drawDesk(void)
+{
+    glColor3f(0.3f, 0.23f, 0.1f);
+    glBegin(GL_QUADS);
+        glVertex2d(20, 15);
+        glVertex2d(105, 15);
+        glVertex2d(105, 20);
+        glVertex2d(20, 20);
+    glEnd();
+
+    glColor3f(0.0f, 0.0f, 0.0f);
+    glBegin(GL_LINE_LOOP);
+        glVertex2d(20, 15); glVertex2d(105, 15); glVertex2d(105, 20); glVertex2d(20, 20);
+    glEnd();
+
+    glColor3f(0.15f, 0.12f, 0.05f);
+    glBegin(GL_QUADS);
+        glVertex2d(65, -5);
+        glVertex2d(65, 10);
+        glVertex2d(105, 10);
+        glVertex2d(105, -5);
+    glEnd();
+
+    glLineWidth(2.0);
+    glColor3f(0.3f, 0.23f, 0.1f);
+    glBegin(GL_POLYGON);
+        glVertex2d(25, 15);
+        glVertex2d(25, -5);
+        glVertex2d(65, -5);
+        glVertex2d(65, 10);
+        glVertex2d(105, 10);
+        glVertex2d(105, 15);
+    glEnd();
+
+    glColor3f(0.0f, 0.0f, 0.0f);
+    glBegin(GL_LINE_LOOP);
+        glVertex2d(25, 15); glVertex2d(25, -5); glVertex2d(65, -5);
+        glVertex2d(65, 10); glVertex2d(105, 10); glVertex2d(105, 15);
+    glEnd();
+
+    glColor3f(0.18f, 0.13f, 0.05f);
+    glBegin(GL_QUADS);
+        glVertex2d(30, -5);
+        glVertex2d(30, 10);
+        glVertex2d(60, 10);
+        glVertex2d(60, -5);
+    glEnd();
+
+    glColor3f(0.0f, 0.0f, 0.0f);
+    glBegin(GL_LINE_LOOP);
+        glVertex2d(30, -5); glVertex2d(30, 10); glVertex2d(60, 10); glVertex2d(60, -5);
+    glEnd();
+
+    drawCircle(45, 1, 2, 20, 0.95, 0.87, 0.09);
+    hollowCircle(45, 1, 2, 20, 0.0, 0.0, 0.0);
+}
+
+void drawDeskItems(void)
+{
+    /* mug */
+    glColor3f(0.94, 0.87, 0.61);
+    glBegin(GL_POLYGON);
+        glVertex2d(80, 20);
+        glVertex2d(85, 20);
+        glVertex2d(85, 25);
+        glVertex2d(80, 25);
+    glEnd();
+
+    glBegin(GL_POLYGON);
+        glVertex2d(78, 21);
+        glVertex2d(80, 21);
+        glVertex2d(80, 24);
+        glVertex2d(78, 24);
+    glEnd();
+
+    glColor3f(0.72f, 0.56f, 0.28f);
+    glBegin(GL_POLYGON);
+        glVertex2d(79, 22);
+        glVertex2d(80, 22);
+        glVertex2d(80, 23);
+        glVertex2d(79, 23);
+    glEnd();
+
+    glColor3f(0.0, 0.0, 0.0);
+    glBegin(GL_LINE_LOOP);
+        glVertex2d(80, 20); glVertex2d(80, 21); glVertex2d(78, 21); glVertex2d(78, 24);
+        glVertex2d(80, 24); glVertex2d(80, 25); glVertex2d(85, 25); glVertex2d(85, 20);
+    glEnd();
+
+    glBegin(GL_LINE_LOOP);
+        glVertex2d(79, 22); glVertex2d(80, 22); glVertex2d(80, 23); glVertex2d(79, 23);
+    glEnd();
+    drawCircle(83, 27.5, 2, 20, 0.7, 0.7, 0.7);
+    drawCircle(81, 29, 1.8, 20, 0.7, 0.7, 0.7);
+    drawCircle(82.5, 31, 1.6, 20, 0.7, 0.7, 0.7);
+    drawCircle(81, 33, 1.4, 20, 0.7, 0.7, 0.7);
+
+    /* books */
+    glColor3f(0.36, 0.38, 0.24);
+    glBegin(GL_QUADS);
+        glVertex2d(40, 20);
+        glVertex2d(55, 20);
+        glVertex2d(55, 24);
+        glVertex2d(40, 24);
+    glEnd();
+
+    glColor3f(0.54, 0.23, 0.12);
+    glBegin(GL_QUADS);
+        glVertex2d(41, 24);
+        glVertex2d(54, 24);
+        glVertex2d(54, 27.5);
+        glVertex2d(41, 27.5);
+    glEnd();
+
+    glColor3f(0.97, 0.9, 0.22);
+    glBegin(GL_QUADS);
+        glVertex2d(42, 20);
+        glVertex2d(45, 20);
+        glVertex2d(45, 24);
+        glVertex2d(42, 24);
+    glEnd();
+
+    glBegin(GL_QUADS);
+        glVertex2d(43, 24);
+        glVertex2d(46, 24);
+        glVertex2d(46, 27.5);
+        glVertex2d(43, 27.5);
+    glEnd();
+
+    glColor3f(0.0f, 0.0f, 0.0f);
+    glBegin(GL_LINE_LOOP);
+        glVertex2d(40, 20); glVertex2d(55, 20); glVertex2d(55, 24); glVertex2d(40, 24);
+    glEnd();
+
+    glBegin(GL_LINE_LOOP);
+        glVertex2d(41, 24); glVertex2d(54, 24); glVertex2d(54, 27.5); glVertex2d(41, 27.5);
+    glEnd();
+}
+
 void drawMainMenu(void)
 {
     glDisable(GL_DEPTH_TEST);   /* menu is 2D overlay so we need to disable depth */
@@ -384,19 +537,21 @@ void drawMainMenu(void)
     glColor3f(0.3f, 0.23f, 0.1f);
     glBegin(GL_QUADS);
         glVertex2d(37, 32);
-        glVertex2d(100, 32);
-        glVertex2d(100, 88);
+        glVertex2d(105, 32);
+        glVertex2d(105, 88);
         glVertex2d(37, 88);
     glEnd();
     glColor3f(0.0f, 0.0f, 0.0f);
     glBegin(GL_LINE_LOOP);
         glVertex2d(37, 32);
-        glVertex2d(100, 32);
-        glVertex2d(100, 88);
+        glVertex2d(105, 32);
+        glVertex2d(105, 88);
         glVertex2d(37, 88);
     glEnd();
 
     drawStickyNotes(); //I put them in a separate function because this was getting too long
+    drawDesk();
+    drawDeskItems();
 
     /* semi-transparent circles for a light over the board and desk */
     transparentCircle(72, 25, 87, 40, 0.18f, 0.13f, 0.05f);

@@ -17,9 +17,78 @@
 
 #include <GL/glut.h>
 #include <cstdlib>
+#include<math.h>
 #include "camera.h"
 #include "house.h"
 #include "world.h"
+#include "characters.h"
+
+/* for character and collision testing
+typedef enum {
+    defaultCam = 0,
+    policeCloseup = 1,
+    butlerCloseup = 2,
+    wifeCloseup = 3,
+    millerCloseup = 4,
+    bellCloseup = 5
+    } cameraMode;
+
+cameraMode status = defaultCam;
+
+void keyboard(unsigned char key, int x, int y)
+{
+    float step = 0.15f;
+
+    if(key == 27) exit(0); //esc
+
+    if(status == 0) {
+        float nextX = player.x;
+        float nextZ = player.z;
+        float nextYaw = player.yaw;
+        bool moving = false;
+
+        switch (key) {
+            case 'w': case 'W': nextZ -= step; nextYaw = 180.0f; moving = true; break;
+            case 's': case 'S': nextZ += step; nextYaw =   0.0f; moving = true; break;
+            case 'a': case 'A': nextX -= step; nextYaw = 270.0f; moving = true; break;
+            case 'd': case 'D': nextX += step; nextYaw =  90.0f; moving = true; break;
+            case 'e': case 'E':
+            if (fabsf(player.x - policeman.x) <= 1.5f
+                && fabsf(player.z - policeman.z) <= 1.5f) {
+                status = policeCloseup;
+                }
+            else if(fabsf(player.x - butler.x) <= 1.5f
+                && fabsf(player.z - butler.z) <= 1.5f) {
+                status = butlerCloseup;
+                }
+            else if(fabsf(player.x - wife.x) <= 1.5f
+                && fabsf(player.z - wife.z) <= 1.5f) {
+                status = wifeCloseup;
+                }
+            else if(fabsf(player.x - miller.x) <= 1.5f
+                && fabsf(player.z - miller.z) <= 1.5f) {
+                status = millerCloseup;
+                }
+            else if(fabsf(player.x - bell.x) <= 1.5f
+                && fabsf(player.z - bell.z) <= 1.5f) {
+                status = bellCloseup;
+                }
+            break;
+            }
+            if (moving && !isBlocked(nextX, nextZ, 0.5f)
+                                     && nextX > 0 && nextX < 28
+                                     && nextZ > 0 && nextZ < 18) {
+            player.x = nextX;
+            player.z = nextZ;
+            player.yaw = nextYaw;
+            }
+    }
+    else if(status != 0 && key == 'e') status = defaultCam;
+
+    glutPostRedisplay();
+}
+
+/* */
 
 static int winW = 1000, winH = 650;
 
@@ -62,6 +131,27 @@ static void drawHelp()
     glPopMatrix();
 }
 
+/* also me
+void printSome(char *str, int x, int y, float r, float g, float b)
+{
+    glColor3f(r, g, b);
+    glRasterPos2d(x, y);
+    for(int i=0; i<strlen(str); i++)
+        glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, str[i]);
+}
+
+void drawSquare(float x, float y, float len, float r, float g, float b) //draw a background to make reading text easier
+{
+    glColor3f(r, g, b);
+    glBegin(GL_QUADS);
+        glVertex2d(x-10, y-10);
+        glVertex2d(x+len, y-10);
+        glVertex2d(x+len, y+15);
+        glVertex2d(x-10, y+15);
+    glEnd();
+}
+/* */
+
 /* ---------- GLUT callbacks ---------- */
 
 static void display()
@@ -77,6 +167,23 @@ static void display()
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
     cameraApply();
+    /* also for my tests
+    switch(status)
+    {
+        case 0: gluLookAt(player.x, 9.0f, player.z + 6.0f,
+                player.x, 1.2f, player.z, 0.0f, 1.0f, 0.0f); break;
+        case 1: gluLookAt(policeman.x, 1.8f, policeman.z + 2, policeman.x, 1.8f, policeman.z, 0.0f, 1.0f, 0.0f);
+                break;
+        case 2: gluLookAt(butler.x - 2, 1.8f, butler.z, butler.x, 1.8f, butler.z, 0.0f, 1.0f, 0.0f);
+                break;
+        case 3: gluLookAt(wife.x, 1.8f, wife.z + 2, wife.x, 1.8f, wife.z, 0.0f, 1.0f, 0.0f);
+                break;
+        case 4: gluLookAt(miller.x + 2, 1.8f, miller.z, miller.x, 1.8f, miller.z, 0.0f, 1.0f, 0.0f);
+                break;
+        case 5: gluLookAt(bell.x, 1.8f, bell.z + 2, bell.x, 1.8f, bell.z, 0.0f, 1.0f, 0.0f);
+                break;
+    }
+    /* */
 
     // 3) light - set AFTER the camera so it stays fixed in the world
     GLfloat lightPos[] = { 0.3f, 1.0f, 0.5f, 0.0f };
@@ -87,8 +194,69 @@ static void display()
     drawWorld();          // furniture, plants, crime scene (see world.cpp)
     drawRoomLabels();
 
+    // the characters
+    drawCharacter(&player);
+    for(int i = 0; i < 5; i++)
+    {
+        drawCharacter(&chars[i]);
+    }
+
     // 5) text overlay
-    drawHelp();
+    //drawHelp();
+
+    /* same here
+    glMatrixMode(GL_PROJECTION);
+    glPushMatrix();
+    glLoadIdentity();
+    gluOrtho2D(0, 700, 0, 700);
+
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+    glLoadIdentity();
+
+    glDisable(GL_DEPTH_TEST);
+
+    for(int i = 0; i < 5; i++) {
+        if(fabs(player.x - chars[i].x) <= 1.5
+            && fabs(player.z - chars[i].z) <=1.5
+            && status == 0)
+        {
+            drawSquare(320, 50, 120, 0.0f, 0.0f, 0.0f);
+            printSome("Press [E] to interact", 320, 50, 1.0, 1.0, 1.0);
+        }
+    }
+
+    switch(status)
+    {
+        case 1: printSome("Chief Jones:", 450, 390, 0.0f, 0.0f, 0.0f);
+                printSome("Hello There", 450, 370, 0.0f, 0.0f, 0.0f);
+                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
+                break;
+        case 2: printSome("Butler Albert:", 450, 390, 0.0f, 0.0f, 0.0f);
+                printSome("Welcome To The Game", 450, 370, 0.0f, 0.0f, 0.0f);
+                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
+                break;
+        case 3: printSome("Mrs. Smith:", 450, 390, 0.0f, 0.0f, 0.0f);
+                printSome("This Is The Initial Character Test", 450, 370, 0.0f, 0.0f, 0.0f);
+                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
+                break;
+        case 4: printSome("Mr. Miller:", 450, 390, 0.0f, 0.0f, 0.0f);
+                printSome("I Don't Know What Other Test Text To Add", 450, 370, 0.0f, 0.0f, 0.0f);
+                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
+                break;
+        case 5: printSome("Miss Bell:", 450, 390, 0.0f, 0.0f, 0.0f);
+                printSome("Seeing My Ideas Come To Life Is Fun!", 450, 370, 0.0f, 0.0f, 0.0f);
+                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
+                break;
+    }
+
+    glEnable(GL_DEPTH_TEST);
+
+    glPopMatrix();
+    glMatrixMode(GL_PROJECTION);
+    glPopMatrix();
+    glMatrixMode(GL_MODELVIEW);
+    /* */
 
     glutSwapBuffers();
 }
