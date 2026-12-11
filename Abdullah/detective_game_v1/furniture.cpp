@@ -230,3 +230,168 @@ void drawPlant(float x, float z)
     glColor3f(0.15f, 0.50f, 0.18f);
     drawSphere(x, potH + 0.3f, z, 0.37f);
 }
+
+
+/* ======================================================================
+ *  KITCHEN
+ *
+ *  The kitchen pieces can be turned, so they are drawn a bit differently:
+ *  we MOVE the origin to (x, 0, z) and TURN it with glRotatef, then draw
+ *  the piece around (0, 0, 0) as if it had its back on the -Z side.
+ *  glPushMatrix / glPopMatrix undo the move + turn afterwards.
+ *
+ *  Inside these functions:  -Z = back (wall side),  +Z = front (room side)
+ * ====================================================================== */
+
+// the front face of a cupboard / oven is at z = +FRONT (in local coordinates)
+static const float FRONT = CUPBOARD_DEPTH / 2;
+
+// the worktop that sits on every cupboard: a little thicker and it sticks
+// out 2 cm at the front, like a real kitchen counter
+static void drawWorktop(float halfW)
+{
+    glColor3f(0.85f, 0.83f, 0.78f);   // light stone
+    drawBox(-halfW, COUNTER_HEIGHT - 0.04f, -FRONT,
+             halfW, COUNTER_HEIGHT,          FRONT + 0.02f);
+}
+
+/* ---------------------------------------------------------------------
+ *  FRIDGE
+ *
+ *   front view:
+ *    +-----------+
+ *    |  freezer  |   <- small door on top
+ *    |          ||   <- handle
+ *    |===========|   <- dark gap between the doors
+ *    |           |
+ *    |   fridge ||   <- big door below
+ *    |           |
+ *    +-----------+
+ * ------------------------------------------------------------------- */
+void drawFridge(float x, float z, float turn)
+{
+    float halfW  = 0.40f;   // 0.8 m wide
+    float halfD  = 0.35f;   // 0.7 m deep
+    float height = 1.80f;
+    float split  = 1.25f;   // height of the line between the two doors
+    float f      = halfD;   // front face
+
+    glPushMatrix();
+    glTranslatef(x, 0, z);
+    glRotatef(turn, 0, 1, 0);
+
+    // body
+    glColor3f(0.92f, 0.92f, 0.92f);   // white (a little grey so lighting still shows the edges)
+    drawBox(-halfW, 0, -halfD,  halfW, height, halfD);
+
+    // dark gap between the freezer and the fridge door, 5 mm in front
+    glColor3f(0.25f, 0.25f, 0.25f);
+    drawBox(-halfW, split - 0.01f, f,  halfW, split + 0.01f, f + 0.005f);
+
+    // two handles on the right side of the doors, sticking out 3 cm
+    glColor3f(0.60f, 0.60f, 0.62f);   // metal grey
+    drawBox(halfW - 0.08f, split + 0.10f, f,  halfW - 0.05f, split + 0.40f, f + 0.03f);  // freezer
+    drawBox(halfW - 0.08f, split - 0.55f, f,  halfW - 0.05f, split - 0.10f, f + 0.03f);  // fridge
+
+    // small grey base at the bottom (the vent)
+    glColor3f(0.35f, 0.35f, 0.35f);
+    drawBox(-halfW + 0.03f, 0.02f, f,  halfW - 0.03f, 0.10f, f + 0.005f);
+
+    glPopMatrix();
+}
+
+/* ---------------------------------------------------------------------
+ *  CUPBOARD
+ *
+ *   front view:
+ *    =============     <- worktop
+ *    +-----+-----+
+ *    |    -|-    |     <- two doors, a handle on each, near the middle
+ *    |     |     |
+ *    +-----+-----+
+ *    |___________|     <- dark kick board at the bottom
+ * ------------------------------------------------------------------- */
+void drawCupboard(float x, float z, float turn)
+{
+    float halfW = CUPBOARD_WIDTH / 2;
+    float kick  = 0.10f;                       // kick board height
+    float top   = COUNTER_HEIGHT - 0.04f;      // under the worktop
+
+    glPushMatrix();
+    glTranslatef(x, 0, z);
+    glRotatef(turn, 0, 1, 0);
+
+    // dark kick board, set back a bit so your feet fit under the doors
+    glColor3f(0.20f, 0.12f, 0.06f);
+    drawBox(-halfW, 0, -FRONT,  halfW, kick, FRONT - 0.05f);
+
+    // body
+    glColor3f(0.55f, 0.15f, 0.12f);   // red-brown wood, like your sketch
+    drawBox(-halfW, kick, -FRONT,  halfW, top, FRONT);
+
+    // the line between the two doors
+    glColor3f(0.30f, 0.08f, 0.06f);
+    drawBox(-0.005f, kick + 0.02f, FRONT,  0.005f, top - 0.02f, FRONT + 0.005f);
+
+    // handles: short horizontal bars near the top, one on each door
+    glColor3f(0.70f, 0.70f, 0.72f);
+    drawBox(-0.12f, top - 0.10f, FRONT,  -0.04f, top - 0.08f, FRONT + 0.03f);
+    drawBox( 0.04f, top - 0.10f, FRONT,   0.12f, top - 0.08f, FRONT + 0.03f);
+
+    drawWorktop(halfW);
+
+    glPopMatrix();
+}
+
+/* ---------------------------------------------------------------------
+ *  OVEN  (same size as a cupboard, so it fits in the row)
+ *
+ *   top view (cooktop):        front view:
+ *    +-----------+              +-----------------+
+ *    |  (O)  (O) |              | o  o  o  o      |  <- yellow knobs
+ *    |           |              |  +-----------+  |
+ *    |  (O)  (O) |              |  |   glass   |  |  <- grey window
+ *    +-----------+              |  +-----------+  |
+ *                               +-----------------+   (black front)
+ * ------------------------------------------------------------------- */
+void drawOven(float x, float z, float turn)
+{
+    float halfW = CUPBOARD_WIDTH / 2;
+    float h     = COUNTER_HEIGHT;
+    float f     = FRONT;
+
+    glPushMatrix();
+    glTranslatef(x, 0, z);
+    glRotatef(turn, 0, 1, 0);
+
+    // body: black
+    glColor3f(0.06f, 0.06f, 0.06f);
+    drawBox(-halfW, 0, -FRONT,  halfW, h - 0.02f, FRONT);
+
+    // cooktop: a grey plate on top
+    glColor3f(0.50f, 0.50f, 0.50f);
+    drawBox(-halfW, h - 0.02f, -FRONT,  halfW, h, FRONT);
+
+    // 4 burners: flat black disks on the cooktop (2 x 2)
+    glColor3f(0.05f, 0.05f, 0.05f);
+    drawCylinder(-0.18f, h, -0.13f, 0.10f, 0.10f, 0.01f);   // back left
+    drawCylinder( 0.18f, h, -0.13f, 0.10f, 0.10f, 0.01f);   // back right
+    drawCylinder(-0.18f, h,  0.13f, 0.10f, 0.10f, 0.01f);   // front left
+    drawCylinder( 0.18f, h,  0.13f, 0.10f, 0.10f, 0.01f);   // front right
+
+    // 4 yellow knobs in a row on the top-left of the front,
+    // half of each ball sticks out of the front face
+    glColor3f(1.0f, 0.85f, 0.0f);
+    for (int i = 0; i < 4; i++)
+        drawSphere(-0.30f + i * 0.11f, h - 0.10f, f, 0.035f);
+
+    // grey glass window of the oven door
+    glColor3f(0.45f, 0.45f, 0.45f);
+    drawBox(-0.30f, 0.12f, f,  0.30f, h - 0.22f, f + 0.005f);
+
+    // door handle: a metal bar above the window
+    glColor3f(0.70f, 0.70f, 0.72f);
+    drawBox(-0.25f, h - 0.19f, f,  0.25f, h - 0.17f, f + 0.03f);
+
+    glPopMatrix();
+}

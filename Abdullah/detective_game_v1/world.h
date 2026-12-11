@@ -30,7 +30,10 @@ enum ObjectType {
     BOOKSHELF,       // its back must touch a wall on its -Z side
     PLANT,
     CHALK_OUTLINE,
-    BROKEN_WINDOW    // x = middle of the window, z = inside face of the wall
+    BROKEN_WINDOW,   // x = middle of the window, z = inside face of the wall
+    FRIDGE,          // kitchen pieces: can be turned with the 'turn' column
+    CUPBOARD,
+    OVEN
 };
 
 // one row of the objects[] table
@@ -39,6 +42,8 @@ struct WorldObject {
     float       x, z;    // position on the floor (the CENTRE of the object)
     const char *name;    // shown to the player, 0 = can't be examined
     const char *text;    // what the player reads when examining it
+    float       turn;    // degrees, only used by the kitchen pieces (see furniture.h)
+                         // can be left out of a row, then it is 0
 };
 
 // how close (in metres) the player must be to examine an object

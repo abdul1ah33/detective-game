@@ -12,6 +12,7 @@
 static const Room rooms[] = {
     //  name           x1     z1     x2     z2      floor colour
     // (keep the Office as rooms[1]: drawHouse() puts the wood floor on rooms[1])
+    // (keep the Kitchen as rooms[5]: drawHouse() puts the tiles on rooms[5])
     { "Entrance",     3.0f,  0.0f, 10.0f,  4.5f,  0.55f, 0.50f, 0.45f },  // grey
     { "Office",      10.0f,  0.0f, 21.0f,  4.5f,  0.45f, 0.30f, 0.18f },  // dark wood
     { "Storage",     21.0f,  0.0f, 28.0f,  4.5f,  0.42f, 0.40f, 0.38f },  // concrete
@@ -154,6 +155,10 @@ void drawHouse()
     // office floor - wooden planks on top of it (see floor_decor.cpp)
     // rooms[1] is the Office, so the planks cover exactly that room
     drawWoodFloor(rooms[1].x1, rooms[1].z1, rooms[1].x2, rooms[1].z2);
+
+    // kitchen floor - cream / dark red tiles on top of it (see floor_decor.cpp)
+    // rooms[5] is the Kitchen
+    drawTileFloor(rooms[5].x1, rooms[5].z1, rooms[5].x2, rooms[5].z2);
 
     // walls - lower part (floor -> 1 m): dark wood brown
     glColor3f(0.30f, 0.15f, 0.07f);

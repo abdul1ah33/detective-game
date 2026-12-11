@@ -97,3 +97,55 @@ void drawWoodFloor(float x1, float z1, float x2, float z2)
     glLineWidth(1.0f);
     glEnable(GL_LIGHTING);
 }
+
+
+/* ---------------------------------------------------------------------
+ *  TILE FLOOR (seen from above) - like a chess board
+ *
+ *   x1                         x2
+ *   +----+----+----+----+----+   z1
+ *   |####|    |####|    |####|        #### = dark red tile
+ *   +----+----+----+----+----+             = cream tile
+ *   |    |####|    |####|    |
+ *   +----+----+----+----+----+
+ *   |####|    |####|    |####|
+ *   +----+----+----+----+----+   z2
+ *
+ *  Tile (row, col) is dark when row + col is even, cream when it is odd,
+ *  so the colours always alternate in both directions.
+ * ------------------------------------------------------------------- */
+void drawTileFloor(float x1, float z1, float x2, float z2)
+{
+    float tile = 0.5f;   // every tile is 50 cm x 50 cm
+
+    glNormal3f(0, 1, 0);   // all tiles face up (for the lighting)
+    glBegin(GL_QUADS);
+
+    int row = 0;
+    for (float z = z1; z < z2; z += tile) {
+        float zEnd = z + tile;
+        if (zEnd > z2) zEnd = z2;           // the last row may be cut short
+
+        int col = 0;
+        for (float x = x1; x < x2; x += tile) {
+            float xEnd = x + tile;
+            if (xEnd > x2) xEnd = x2;       // the last column may be cut short
+
+            if ((row + col) % 2 == 0)
+                glColor3f(0.45f, 0.10f, 0.10f);   // dark red
+            else
+                glColor3f(0.90f, 0.85f, 0.72f);   // cream
+
+            // a flat square just above the floor box (y = 0)
+            glVertex3f(x,    0.002f, z);
+            glVertex3f(x,    0.002f, zEnd);
+            glVertex3f(xEnd, 0.002f, zEnd);
+            glVertex3f(xEnd, 0.002f, z);
+
+            col++;
+        }
+        row++;
+    }
+
+    glEnd();
+}

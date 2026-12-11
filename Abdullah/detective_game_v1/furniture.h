@@ -33,6 +33,27 @@ void drawBookshelf(float x, float z);
 // a potted plant: a pot (cylinder) with a green bush (sphere) on top
 void drawPlant(float x, float z);
 
+/* ---------------- KITCHEN ----------------
+ * These three take an extra 'turn' (in degrees, around the Y axis).
+ *   turn =   0 -> back against a wall on the -Z side, front looks +Z
+ *   turn = -90 -> back against a wall on the +X side, front looks -X
+ *   turn =  90 -> back against a wall on the -X side, front looks +X
+ *   turn = 180 -> back against a wall on the +Z side, front looks -Z
+ */
+const float COUNTER_HEIGHT = 0.90f;   // height of the kitchen worktop
+const float CUPBOARD_WIDTH = 0.80f;   // every cupboard / the oven is 0.8 wide
+const float CUPBOARD_DEPTH = 0.60f;   //                          and 0.6 deep
+
+// a tall white fridge: freezer door on top, big door below
+void drawFridge(float x, float z, float turn);
+
+// a floor cupboard: two doors with handles, a worktop on top
+void drawCupboard(float x, float z, float turn);
+
+// an oven, same size as a cupboard: cooktop with 4 burners on top,
+// black front with 4 yellow knobs and a grey glass window
+void drawOven(float x, float z, float turn);
+
 // (where each piece stands is decided in the objects[] table in world.cpp)
 
 #endif

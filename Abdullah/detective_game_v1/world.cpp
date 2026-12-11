@@ -34,6 +34,22 @@ static const WorldObject objects[] = {
     { PLANT,          7.7f,  0.55f,  0,                0 },   // entrance: right of the front door
     { PLANT,         20.45f, 0.55f,  0,                0 },   // office: top-right corner
     { PLANT,          3.55f, 11.45f, 0,                0 },   // dining room: bottom-left corner
+
+    // --- kitchen ---
+    //  top wall (inside face z = 6.6): pieces are 0.6 deep -> centre z = 6.9
+    //  the corridor door is at x = 22..23.5, so the fridge starts right after it
+    { FRIDGE,        24.3f,  6.95f,  "Fridge",         "Cold food, nothing strange... yet." },
+    { CUPBOARD,      25.1f,  6.9f,   0,                0 },
+    { CUPBOARD,      25.9f,  6.9f,   0,                0 },
+    { CUPBOARD,      26.7f,  6.9f,   0,                0 },
+    { CUPBOARD,      27.5f,  6.9f,   0,                0 },   // the corner one
+    //  right wall (inside face x = 27.9): turned -90, so they look into the room (-X)
+    //  centre x = 27.9 - 0.3 = 27.6, they start under the corner cupboard (z = 7.2)
+    { CUPBOARD,      27.6f,  7.6f,   0,                0,   -90 },
+    { CUPBOARD,      27.6f,  8.4f,   0,                0,   -90 },
+    { OVEN,          27.6f,  9.2f,   "Oven",           "The oven is still warm.",   -90 },
+    { CUPBOARD,      27.6f, 10.0f,   0,                0,   -90 },
+    { CUPBOARD,      27.6f, 10.8f,   0,                0,   -90 },
 };
 static const int NUM_OBJECTS = sizeof(objects) / sizeof(objects[0]);
 
@@ -53,6 +69,9 @@ static const float typeSize[][2] = {
     {  0.27f,  0.27f },   // PLANT         (the pot)
     {  0.00f,  0.00f },   // CHALK_OUTLINE (on the floor, walk over it)
     {  0.00f,  0.00f },   // BROKEN_WINDOW (it is on the wall, the wall blocks)
+    {  0.40f,  0.35f },   // FRIDGE        (0.8 x 0.7)
+    {  0.40f,  0.30f },   // CUPBOARD      (0.8 x 0.6)
+    {  0.40f,  0.30f },   // OVEN          (0.8 x 0.6)
 };
 
 
@@ -67,6 +86,9 @@ static void drawObject(const WorldObject &o)
         case PLANT:         drawPlant(o.x, o.z);        break;
         case CHALK_OUTLINE: drawChalkOutline(o.x, o.z); break;
         case BROKEN_WINDOW: drawBrokenWindow(o.x, o.z); break;
+        case FRIDGE:        drawFridge(o.x, o.z, o.turn);   break;
+        case CUPBOARD:      drawCupboard(o.x, o.z, o.turn); break;
+        case OVEN:          drawOven(o.x, o.z, o.turn);     break;
     }
 }
 
@@ -104,6 +126,13 @@ bool isBlocked(float x, float z, float radius)
         if (halfW == 0 && halfD == 0)
             continue;                            // walkable, skip it
 
+        // turned sideways (90 or -90 degrees)? then width and depth swap
+        if (o.turn == 90 || o.turn == -90 || o.turn == 270) {
+            float t = halfW;
+            halfW = halfD;
+            halfD = t;
+        }
+
         if (x > o.x - halfW - radius && x < o.x + halfW + radius &&
             z > o.z - halfD - radius && z < o.z + halfD + radius)
             return true;
@@ -138,4 +167,3 @@ const WorldObject *findNearby(float x, float z)
     }
     return best;
 }
-

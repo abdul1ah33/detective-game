@@ -57,6 +57,8 @@
 		<Unit filename="shapes.h" />
 		<Unit filename="wall_decor.cpp" />
 		<Unit filename="wall_decor.h" />
+		<Unit filename="world.cpp" />
+		<Unit filename="world.h" />
 		<Extensions />
 	</Project>
 </CodeBlocks_project_file>
