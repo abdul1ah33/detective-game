@@ -1,5 +1,6 @@
 #include<GL/glut.h>
 #include<stdio.h>
+#include<string.h>
 #include "quests.h"
 #include "characters.h"
 #include "world.h"
@@ -9,7 +10,7 @@ extern void printSome(char *str, int x, int y, float r, float g, float b);
 extern void drawSquare(float x, float y, float len, float r, float g, float b);
 
 questObjective quests[] = {{"Talk to the Chief of Police", false, 0, 1}, {"Examine the office", false, 0, 3},
-                           {"Question the suspects in the Dining Room", false, 0, 4}};
+                           {"Question the suspects in the Dining Room", false, 0, 4}, {"Temporary text", false, 0, 1}};
 
 int activeQuest = 0;
 int policeCount = 0;
@@ -35,6 +36,7 @@ void printObjective(void)
     //if the quest has multiple steps, print the progress
     if (quests[activeQuest].maxSteps > 1)
     {
+        drawSquare(10, 610, 200, 0.0f, 0.0f, 0.0f);
         char progressText[50];
         sprintf(progressText, "Progress: %d / %d",
                 quests[activeQuest].currentStep,
@@ -43,37 +45,88 @@ void printObjective(void)
     }
 }
 
+void objectInteraction(const char* objectName)
+{
+    if(activeQuest >= 1)
+    {
+
+    }
+}
+
 void questLogic(void)
 {
-    glMatrixMode(GL_PROJECTION);
-    glPushMatrix();
-    glLoadIdentity();
-    gluOrtho2D(0, 700, 0, 700);
+    if (quests[activeQuest].currentStep >= quests[activeQuest].maxSteps)
+    {
+        quests[activeQuest].done = true;
 
-    glMatrixMode(GL_MODELVIEW);
-    glPushMatrix();
-    glLoadIdentity();
-
-    glDisable(GL_DEPTH_TEST);
+        if (activeQuest == 0)
+        {
+            activeQuest = 2; //temporarily skipping the object interaction
+        }
+        else
+            activeQuest++;
+    }
 
     if(activeQuest == 0 && !policeDialogue1.heard && status == policeCloseup)
     {
-        if(policeCount > 12) policeCount = 12;
+            glColor3f(0.0f, 0.0f, 0.0f);
+                glBegin(GL_QUADS);
+                    glVertex2d(10, 38); glVertex2d(680, 38);
+                    glVertex2d(680, 82); glVertex2d(10, 82);
+                glEnd();
+                printSome("Chief Jones:", 25, 70, 1.0f, 1.0f, 1.0f);
+                printSome(policeDialogue1.lines[policeCount], 25, 50, 1.0f, 1.0f, 1.0f);
+                drawSquare(220, 22.5, 290, 0.0f, 0.0f, 0.0f);
+                printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
+    }
+
+    if(activeQuest >= 2)
+    {
+        switch(status)
+        {
+            case 2:
                 glColor3f(0.0f, 0.0f, 0.0f);
                 glBegin(GL_QUADS);
                     glVertex2d(10, 38); glVertex2d(680, 38);
                     glVertex2d(680, 82); glVertex2d(10, 82);
                 glEnd();
-                printSome("Chief Jones:", 15, 70, 1.0f, 1.0f, 1.0f);
-                printSome(policeDialogue1.lines[policeCount], 15, 50, 1.0f, 1.0f, 1.0f);
+                printSome(butlerDialogue.lines[butlerCount], 25, 60, 1.0f, 1.0f, 1.0f);
                 drawSquare(220, 22.5, 290, 0.0f, 0.0f, 0.0f);
                 printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
+                break;
+
+            case 3:
+                glColor3f(0.0f, 0.0f, 0.0f);
+                glBegin(GL_QUADS);
+                    glVertex2d(10, 38); glVertex2d(680, 38);
+                    glVertex2d(680, 82); glVertex2d(10, 82);
+                glEnd();
+                printSome(wifeDialogue.lines[wifeCount], 25, 60, 1.0f, 1.0f, 1.0f);
+                drawSquare(220, 22.5, 290, 0.0f, 0.0f, 0.0f);
+                printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
+                break;
+
+            case 4:
+                glColor3f(0.0f, 0.0f, 0.0f);
+                glBegin(GL_QUADS);
+                    glVertex2d(10, 38); glVertex2d(680, 38);
+                    glVertex2d(680, 82); glVertex2d(10, 82);
+                glEnd();
+                printSome(millerDialogue.lines[millerCount], 25, 60, 1.0f, 1.0f, 1.0f);
+                drawSquare(220, 22.5, 290, 0.0f, 0.0f, 0.0f);
+                printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
+                break;
+
+            case 5:
+                glColor3f(0.0f, 0.0f, 0.0f);
+                glBegin(GL_QUADS);
+                    glVertex2d(10, 38); glVertex2d(680, 38);
+                    glVertex2d(680, 82); glVertex2d(10, 82);
+                glEnd();
+                printSome(bellDialogue.lines[bellCount], 25, 60, 1.0f, 1.0f, 1.0f);
+                drawSquare(220, 22.5, 290, 0.0f, 0.0f, 0.0f);
+                printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
+                break;
+        }
     }
-
-    glEnable(GL_DEPTH_TEST);
-
-    glPopMatrix();
-    glMatrixMode(GL_PROJECTION);
-    glPopMatrix();
-    glMatrixMode(GL_MODELVIEW);
 }

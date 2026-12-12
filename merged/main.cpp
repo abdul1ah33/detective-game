@@ -247,19 +247,18 @@ static void display()
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_LIGHTING);
 
-    printObjective();
-
     for(int i = 0; i < 5; i++) {
         if(fabs(player.x - chars[i].x) <= 1.5
             && fabs(player.z - chars[i].z) <=1.5
             && status == 0)
         {
-            drawSquare(320, 50, 120, 0.0f, 0.0f, 0.0f);
+            drawSquare(320, 50, 100, 0.0f, 0.0f, 0.0f);
             printSome("Press [E] to interact", 320, 50, 1.0, 1.0, 1.0);
         }
     }
 
     questLogic();
+    printObjective();
 
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_LIGHTING);
@@ -356,6 +355,8 @@ static void keyboard(unsigned char key, int, int)
             case 1: if(policeCount >= 12)
             {
                 status = defaultCam;
+                policeDialogue1.heard = true;
+                quests[0].currentStep = 1;
                 policeCount = 0;
                 glutPostRedisplay();
                 return;
@@ -363,20 +364,41 @@ static void keyboard(unsigned char key, int, int)
             policeCount++;
             glutPostRedisplay(); break;
 
-            case 2: if(butlerCount >= 26)
-            {
-                status = defaultCam;
-                butlerCount = 0;
-                glutPostRedisplay();
-                return;
-            }
-            butlerCount++;
-            glutPostRedisplay(); break;
+            case 2:
+                if(butlerCount >= 34)
+                {
+                    status = defaultCam;
+                    butlerCount = 0;
+
+                    if (!butlerDialogue.heard) {
+                        butlerDialogue.heard = true;
+                        if (activeQuest == 2) {
+                            quests[2].currentStep++;
+                        }
+                    }
+
+                    glutPostRedisplay();
+                    return;
+                }
+                butlerCount++;
+                if (butlerCount == 27 && !wifeDialogue.heard)
+                {
+                    butlerCount = 34;
+                }
+                glutPostRedisplay(); break;
 
             case 3: if(wifeCount >= 33)
             {
                 status = defaultCam;
                 wifeCount = 0;
+
+                if (!wifeDialogue.heard) {
+                        wifeDialogue.heard = true;
+                        if (activeQuest == 2) {
+                            quests[2].currentStep++;
+                        }
+                    }
+
                 glutPostRedisplay();
                 return;
             }
@@ -387,6 +409,14 @@ static void keyboard(unsigned char key, int, int)
             {
                 status = defaultCam;
                 millerCount = 0;
+
+                if (!millerDialogue.heard) {
+                        millerDialogue.heard = true;
+                        if (activeQuest == 2) {
+                            quests[2].currentStep++;
+                        }
+                    }
+
                 glutPostRedisplay();
                 return;
             }
@@ -397,6 +427,14 @@ static void keyboard(unsigned char key, int, int)
             {
                 status = defaultCam;
                 bellCount = 0;
+
+                if (!bellDialogue.heard) {
+                        bellDialogue.heard = true;
+                        if (activeQuest == 2) {
+                            quests[2].currentStep++;
+                        }
+                    }
+
                 glutPostRedisplay();
                 return;
             }
@@ -416,26 +454,28 @@ static void keyboard(unsigned char key, int, int)
                 case 'a': case 'A': nextX -= step; nextYaw = 270.0f; moving = true; break;
                 case 'd': case 'D': nextX += step; nextYaw =  90.0f; moving = true; break;
                 case 'e': case 'E':
-                if (fabsf(player.x - policeman.x) <= 1.5f
-                    && fabsf(player.z - policeman.z) <= 1.5f) {
-                    status = policeCloseup;
-                    }
-                else if(fabsf(player.x - butler.x) <= 1.5f
-                    && fabsf(player.z - butler.z) <= 1.5f) {
-                    status = butlerCloseup;
-                    }
-                else if(fabsf(player.x - wife.x) <= 1.5f
-                    && fabsf(player.z - wife.z) <= 1.5f) {
-                    status = wifeCloseup;
-                    }
-                else if(fabsf(player.x - miller.x) <= 1.5f
-                    && fabsf(player.z - miller.z) <= 1.5f) {
-                    status = millerCloseup;
-                    }
-                else if(fabsf(player.x - bell.x) <= 1.5f
-                    && fabsf(player.z - bell.z) <= 1.5f) {
-                    status = bellCloseup;
-                    }
+                    const WorldObject* obj = findNearby(player.x, player.z);
+                    if (obj != NULL && obj->name != NULL) objectInteraction(obj->name);
+                    if (fabsf(player.x - policeman.x) <= 1.5f
+                        && fabsf(player.z - policeman.z) <= 1.5f) {
+                            status = policeCloseup;
+                        }
+                    else if(fabsf(player.x - butler.x) <= 1.5f
+                            && fabsf(player.z - butler.z) <= 1.5f) {
+                                status = butlerCloseup;
+                            }
+                    else if(fabsf(player.x - wife.x) <= 1.5f
+                            && fabsf(player.z - wife.z) <= 1.5f) {
+                                status = wifeCloseup;
+                            }
+                    else if(fabsf(player.x - miller.x) <= 1.5f
+                            && fabsf(player.z - miller.z) <= 1.5f) {
+                                status = millerCloseup;
+                            }
+                    else if(fabsf(player.x - bell.x) <= 1.5f
+                            && fabsf(player.z - bell.z) <= 1.5f) {
+                                status = bellCloseup;
+                            }
                 break;
             }
             if (moving && !isBlocked(nextX, nextZ, 0.25f)

@@ -19,5 +19,6 @@ extern int millerCount;
 
 void questLogic(void);
 void printObjective(void);
+void objectInteraction(const char* objectName);
 
 #endif // QUESTS_H_INCLUDED
