@@ -131,10 +131,14 @@ char* butlerDialogue[] = {"Butler Albert: Hello, I am the Smiths' butler, Albert
                           "Butler Albert: After all, it is a butler's job to look after his employers' household affairs.",
                           "Detective: Do you know if Mr Smith had anyone who would want him gone?",
                           "Butler Albert: I do not know much about his work, but I can tell you he had always been a generous man.",
+                          "*He seems to hesitate at the word generous, a memory flashing briefly in his expression.*",
+                          "*But he caught himself, straightening his posture, steeling his emotions, and continued.*",
                           "Butler Albert: The last thing he would do every day was to feed the seven cats that live near the gates.",
                           "Butler Albert: His day would only end after he had found all seven of them.",
                           "Detective: And do you suspect anyone?", "Butler Albert: I cannot claim to know the two guests enough to judge either of them.",
-                          "Butler Albert: And I would never speak ill of someone I work for."}; //22 lines
+                          "Butler Albert: All I can tell you is that Mr Smith asked me to keep a close eye on them.",
+                          "Butler Albert: And to tell him if either of them showed any strange or nervous reactions.",
+                          "Detective: What about Mrs Smith?", "Butler Albert: I would never speak ill of someone I work for."}; //27 lines
 
 char* wifeDialogue[] = {"Detective: Where were you around the time the crime took place?",
                         "Mrs Smith: I was taking a walk in the backyard garden, tending to the flowers.",
@@ -149,25 +153,79 @@ char* wifeDialogue[] = {"Detective: Where were you around the time the crime too
                         "Detective: I noticed you aren't wearing a wedding ring. Could such a rich man not afford one to your liking?",
                         "*She clenches her hands together, her eyes lowering to them as her expression turns melancholic.*",
                         "Mrs Smith: Not at all. I...", "Mrs Smith: Our marriage was arranged against my will.",
-                        "Detective: Did he not treat you well?", "Mrs Smith: He did.",
+                        "Detective: Did he not treat you well?", "*She takes a bit too long to think before giving an answer.*", "Mrs Smith: He did.",
                         "Mrs Smith: And, every morning, he would make sure that the very first thing he always did",
                         "Mrs Smith: Was to list four things that made him happy, and I was always one of those four.",
+                        "*Her voice carried a hint of bitterness as she said the last part.*",
                         "Mrs Smith: This seemed to be such an important thing for him. Though I never understood it.",
+                        "*She startles, quickly trying to explain her thoughts a bit more.*",
                         "Mrs Smith: But still, I grew to respect him over the years.",
                         "Mrs Smith: It is mostly out of resentment towards my own parents that I can't bring myself to wear the ring.",
                         "Detective: Do you know if he had anyone who would want him gone?",
                         "Mrs Smith: He never shared much with me about his work, and I never cared enough about it to ask.",
                         "Detective: Do you suspect anyone?",
-                        "Mrs Smith: Albert has been loyally at my husband's side since the very beginning.",
-                        "Mrs Smith: Even after what happened to his son.",
+                        "Mrs Smith: Albert has been loyally at my husband's side since the very beginning, despite what happened to his son.",
+                        "Mrs Smith: Even though any resentment he would hold would be completely justified.",
                         "Mrs Smith: The other two though, my husband seemed quite wary around both.",
                         "Detective: What happened to the butler's son?",
                         "Mrs Smith: He lost his life while working in one of my husband's more dangerous factories.",
-                        "Mrs Smith: It was awful, and I felt even worse every time I noticed the sadness in Albert's every move."}; //31 lines
+                        "Mrs Smith: It was awful, and I felt even worse every time I noticed the sadness in Albert's every move."}; //34 lines
+
+char* bellDialogue[] = {"Detective: Hello. You are Ms Bell, right? Mr Smith's co-worker.",
+                        "Ms Bell: Uhm...Yes. Hello.", "Detective: Where were you when the lights were out?",
+                        "Ms Bell: Well, after dinner, Mr Smith said he had some business-related things to discuss with us.",
+                        "Ms Bell: And that he was going to retrieve some documents from his office so we could begin.",
+                        "*She starts fidgeting with her hands, glancing at her co-worker nearby before quickly looking away.*",
+                        "Ms Bell: I hadn't interacted much with Mr Miller prior to this, so it felt a bit awkward.",
+                        "Ms Bell: Having to just wait there with nothing to talk about.",
+                        "Ms Bell: So I was quite thankful when he said he was going to the balcony for a smoke.",
+                        "Ms Bell: I just pulled out a book I have been reading recently, then the lights went out.",
+                        "Ms Bell: The butler walked out of the kitchen to get his phone and told me this was normal.",
+                        "Ms Bell: So, I kept on reading while waiting for Mr Smith to come back.",
+                        "Ms Bell: That's when I heard the window, then saw the butler coming back quickly to check the source of the sound.",
+                        "Ms Bell: After that, he went looking for Mrs Smith, I assume to check if she had also been hurt.",
+                        "Detective: Have you interacted with the other two before?", "Ms Bell: No. But I remember the butler's son.",
+                        "Ms Bell: He was one of the most diligent workers we had before he...",
+                        "*She frowns, her voice getting low and tight.*", "Ms Bell: I still remember attending that funeral.",
+                        "Ms Bell: The butler was inconsolable. I was surprised to hear he kept working here.",
+                        "Ms Bell: It feels unfair, you know. To see people lose everything while others risk nothing and stay on top.",
+                        "Detective: Do you know who could want to hurt Mr Smith? Or why?", "Ms Bell: I-I have no idea.",
+                        "Ms Bell: He is quite strict, but it's not so terrible that anyone would risk getting arrested.",
+                        "Detective: Why had he even invited you and Mr Miller tonight?", "Ms Bell: He didn't specify.",
+                        "Ms Bell: He just told us he had some things he wanted to check with the two of us, but he...didn't get to.",
+                        "Detective: You do realize this makes you and Mr Miller the primary suspects, right?",
+                        "*Her lips quiver as she looks close to tears. When she speaks again, her voice is shaky.*",
+                        "Ms Bell: I would never hurt anyone. You have to believe me.",
+                        "Ms Bell: Even just the idea that someone...d-died so close to me is terrifying.",
+                        "Detective: Do you think it could be Mr Miller?", "Ms Bell: I-I don't know.",
+                        "Detective: Then, do you suspect anyone else?", "Ms Bell: I don't know!",
+                        "Detective: Alright...how about-", "Ms Bell: I don't know I don't know I DON'T KNOW."}; //37 lines
+
+char* millerDialogue[] = {"Detective: Are you Mr Miller? Mr Smith's co-worker?", "Mr Miller: Yes, I am.",
+                          "Detective: Where were you when the lights went out?",
+                          "Mr Miller: Mr Smith had gone to retrieve some documents to talk about with Ms Bell and I.",
+                          "Mr Miller: I took this chance to go out into the balcony to smoke for a bit.",
+                          "Mr Miller: I noticed the lights go out, but didn't think much of it.",
+                          "Mr Miller: I remembered Mr Smith mentioning nearby renovations that kept affecting his power line.",
+                          "Mr Miller: It was only after I heard the shattering glass that I went in to check out what was going on.",
+                          "Detective: Do you know why Mr Smith had invited you and Ms Bell tonight?",
+                          "Mr Miller: Your guess is as good as mine.", "Detective: I was told you were wearing gloves?",
+                          "Mr Miller: It's a habit, to avoid the compulsive aversion to everything other people have touched too.",
+                          "Detective: I see some fresh-looking scratches on your wrist.",
+                          "*He takes a look at them before giving an amused chuckle.*",
+                          "Mr Miller: That would be my cat's fault. She plays a bit aggressively.",
+                          "*The Detective looks over the man's suit, noting how pristine it looked, without much trace of hair or fur.*",
+                          "Detective: Do you suspect anyone?", "Mr Miller: Do you want my honest train of thought?", "Detective: Of course.",
+                          "Mr Miller: Ms Bell seems too cowardly to do something like this.",
+                          "Mr Miller: Or she did and now guilt is gnawing at her.", "Mr Miller: The other two, though, seem way too calm about this.",
+                          "Detective: And where do you fit in?", "Mr Miller: Me? I want the killer caught as much as you.",
+                          "Mr Miller: After all, we don't know what they want. Any of us could be the next victim."}; //25 lines
 
 int policeCount = 0;
 int butlerCount = 0;
 int wifeCount = 0;
+int bellCount = 0;
+int millerCount = 0;
 
 /* some basic functions for quickly drawing shapes */
 static void cubeAt(float x, float y, float z,
@@ -334,7 +392,7 @@ void keyboard(unsigned char key, int x, int y)
         policeCount++;
         glutPostRedisplay(); break;
 
-        case 2: if(butlerCount >= 21)
+        case 2: if(butlerCount >= 26)
         {
             status = defaultW;
             butlerCount = 0;
@@ -344,7 +402,7 @@ void keyboard(unsigned char key, int x, int y)
         butlerCount++;
         glutPostRedisplay(); break;
 
-        case 3: if(wifeCount >= 30)
+        case 3: if(wifeCount >= 33)
         {
             status = defaultW;
             wifeCount = 0;
@@ -353,8 +411,27 @@ void keyboard(unsigned char key, int x, int y)
         }
         wifeCount++;
         glutPostRedisplay(); break;
-    }
-    }
+
+        case 4: if(millerCount >= 24)
+        {
+            status = defaultW;
+            millerCount = 0;
+            glutPostRedisplay();
+            return;
+        }
+        millerCount++;
+        glutPostRedisplay(); break;
+
+        case 5: if(bellCount >= 36)
+        {
+            status = defaultW;
+            bellCount = 0;
+            glutPostRedisplay();
+            return;
+        }
+        bellCount++;
+        glutPostRedisplay(); break;
+    }}
 
     if(status == 0 || status == 6 || status == 7 || status == 8) {
     switch (key) {
@@ -486,7 +563,7 @@ void display(void)
                 drawSquare(220, 22.5, 290, 0.0f, 0.0f, 0.0f);
                 printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
                 break;
-        case 2: if(butlerCount > 21) butlerCount = 21;
+        case 2: if(butlerCount > 26) butlerCount = 26;
                 glColor3f(0.0f, 0.0f, 0.0f);
                 glBegin(GL_QUADS);
                     glVertex2d(10, 38); glVertex2d(680, 38);
@@ -496,7 +573,7 @@ void display(void)
                 drawSquare(220, 22.5, 290, 0.0f, 0.0f, 0.0f);
                 printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
                 break;
-        case 3: if(wifeCount > 30) butlerCount = 30;
+        case 3: if(wifeCount > 33) wifeCount = 33;
                 glColor3f(0.0f, 0.0f, 0.0f);
                 glBegin(GL_QUADS);
                     glVertex2d(10, 38); glVertex2d(680, 38);
@@ -506,13 +583,25 @@ void display(void)
                 drawSquare(220, 22.5, 290, 0.0f, 0.0f, 0.0f);
                 printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
                 break;
-        case 4: printSome("Mr. Miller:", 450, 390, 0.0f, 0.0f, 0.0f);
-                printSome("I Don't Know What Other Test Text To Add", 450, 370, 0.0f, 0.0f, 0.0f);
-                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
+        case 4: if(millerCount > 24) millerCount = 24;
+                glColor3f(0.0f, 0.0f, 0.0f);
+                glBegin(GL_QUADS);
+                    glVertex2d(10, 38); glVertex2d(680, 38);
+                    glVertex2d(680, 82); glVertex2d(10, 82);
+                glEnd();
+                printSome(millerDialogue[millerCount], 15, 60, 1.0f, 1.0f, 1.0f);
+                drawSquare(220, 22.5, 290, 0.0f, 0.0f, 0.0f);
+                printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
                 break;
-        case 5: printSome("Miss Bell:", 450, 390, 0.0f, 0.0f, 0.0f);
-                printSome("Seeing My Ideas Come To Life Is Fun!", 450, 370, 0.0f, 0.0f, 0.0f);
-                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
+        case 5: if(bellCount > 36) bellCount = 36;
+                glColor3f(0.0f, 0.0f, 0.0f);
+                glBegin(GL_QUADS);
+                    glVertex2d(10, 38); glVertex2d(680, 38);
+                    glVertex2d(680, 82); glVertex2d(10, 82);
+                glEnd();
+                printSome(bellDialogue[bellCount], 15, 60, 1.0f, 1.0f, 1.0f);
+                drawSquare(220, 22.5, 290, 0.0f, 0.0f, 0.0f);
+                printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
                 break;
     }
 
