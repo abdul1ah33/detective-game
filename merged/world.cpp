@@ -4,6 +4,8 @@
 #include "house.h"
 #include "furniture.h"
 #include "crime_scene.h"
+#include "storage.h"
+#include "office.h"
 
 /* ======================================================================
  *  THE OBJECTS TABLE  - the only place where objects get their positions
@@ -26,6 +28,8 @@ static const WorldObject objects[] = {
     { COMPUTER,      15.5f,  1.2f,   "Computer",       "The computer is still on." },
     { CHAIR,         15.5f,  2.05f,  0,                0 },
     { BOOKSHELF,     18.2f,  0.29f,  "Bookshelf",      "Rows of old books." },
+    //  turned -90 so its door looks into the room (-X), centre x = 20.9 - 0.25
+    { SAFE,          20.65f, 1.5f,   "Safe",           "A black safe.",   -90 },
 
     // --- crime scene (office) ---
     { CHALK_OUTLINE, 12.3f,  2.4f,   "Chalk outline",  "This is where the body was found." },
@@ -52,6 +56,14 @@ static const WorldObject objects[] = {
     { OVEN,          27.6f,  9.2f,   "Oven",           "The oven is still warm.",   -90 },
     { CUPBOARD,      27.6f, 10.0f,   0,                0,   -90 },
     { CUPBOARD,      27.6f, 10.8f,   0,                0,   -90 },
+
+    // --- storage ---
+    //  the corridor door is at x = 25.5..27 on the bottom wall, keep that way free
+    { BOX_PYRAMID,   21.65f, 0.4f,   0,                0 },   // top-left corner
+    { BOX_PILE,      22.0f,  2.6f,   0,                0 },   // left wall
+    { OPEN_BOX,      24.0f,  1.0f,   "Open box",       "An empty cardboard box." },
+    { BREAKER,       26.8f,  0.1f,   "Breaker box",    "The main electricity switch of the house." },  // on the top wall
+    { SCREWDRIVER,   23.98f, 1.02f,  "Screwdriver",    "A screwdriver inside the open box.",   35 },  // inside the open box
 };
 static const int NUM_OBJECTS = sizeof(objects) / sizeof(objects[0]);
 
@@ -74,6 +86,12 @@ static const float typeSize[][2] = {
     {  0.40f,  0.35f },   // FRIDGE        (0.8 x 0.7)
     {  0.40f,  0.30f },   // CUPBOARD      (0.8 x 0.6)
     {  0.40f,  0.30f },   // OVEN          (0.8 x 0.6)
+    {  0.50f,  0.25f },   // BOX_PYRAMID   (1.0 x 0.5)
+    {  0.75f,  0.45f },   // BOX_PILE      (1.5 x 0.9)
+    {  0.25f,  0.20f },   // OPEN_BOX      (0.5 x 0.4)
+    {  0.00f,  0.00f },   // BREAKER       (it is on the wall, the wall blocks)
+    {  0.00f,  0.00f },   // SCREWDRIVER   (on the floor, walk over it)
+    {  0.30f,  0.29f },   // SAFE          (0.6 x 0.5, + the 4 cm door in front)
 };
 
 
@@ -91,6 +109,12 @@ static void drawObject(const WorldObject &o)
         case FRIDGE:        drawFridge(o.x, o.z, o.turn);   break;
         case CUPBOARD:      drawCupboard(o.x, o.z, o.turn); break;
         case OVEN:          drawOven(o.x, o.z, o.turn);     break;
+        case BOX_PYRAMID:   drawBoxPyramid(o.x, o.z, o.turn);   break;
+        case BOX_PILE:      drawBoxPile(o.x, o.z, o.turn);      break;
+        case OPEN_BOX:      drawOpenBox(o.x, o.z, o.turn);      break;
+        case BREAKER:       drawBreaker(o.x, o.z, o.turn);      break;
+        case SCREWDRIVER:   drawScrewdriver(o.x, o.z, o.turn);  break;
+        case SAFE:          drawSafe(o.x, o.z, o.turn);         break;
     }
 }
 

@@ -33,7 +33,13 @@ enum ObjectType {
     BROKEN_WINDOW,   // x = middle of the window, z = inside face of the wall
     FRIDGE,          // kitchen pieces: can be turned with the 'turn' column
     CUPBOARD,
-    OVEN
+    OVEN,
+    BOX_PYRAMID,     // storage pieces (see storage.h): can be turned too
+    BOX_PILE,
+    OPEN_BOX,
+    BREAKER,         // on a wall: x, z = the point on the wall's inside face
+    SCREWDRIVER,     // lying on the floor: walk over it
+    SAFE             // office piece (see office.h): can be turned too
 };
 
 // one row of the objects[] table
