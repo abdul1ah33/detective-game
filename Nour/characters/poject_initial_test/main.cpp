@@ -140,6 +140,13 @@ char* butlerDialogue[] = {"Butler Albert: Hello, I am the Smiths' butler, Albert
                           "Butler Albert: And to tell him if either of them showed any strange or nervous reactions.",
                           "Detective: What about Mrs Smith?", "Butler Albert: I would never speak ill of someone I work for."}; //27 lines
 
+char* butlerDialogue2[] = {"Detective: I am so sorry about your son.", "*The Butler seems briefly surprised before he offers a sad smile.*",
+                          "Butler Albert: Thank you. Losing a child is...the most painful thing a parent can go through.",
+                          "Butler Albert: Mr Smith offered the appropriate compensation,",
+                          "Butler Albert: But nothing could ever make up for the life and presence of a precious person.",
+                          "Butler Albert: I...hold no resentment for Mr Smith, though.",
+                          "Butler Albert: Some unfortunate accidents can't be prevented, no matter how much you focus on safety and security."};
+
 char* wifeDialogue[] = {"Detective: Where were you around the time the crime took place?",
                         "Mrs Smith: I was taking a walk in the backyard garden, tending to the flowers.",
                         "Mrs Smith: I don't much like being around when my husband is having a business meeting.",

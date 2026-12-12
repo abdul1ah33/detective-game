@@ -28,6 +28,12 @@ typedef struct {
     Color badge;
 } Character;
 
+typedef struct {
+    Character npc;
+    char* lines[40];
+    bool heard;
+} Dialogue;
+
 /* global variables */
 extern Character player;
 extern Character policeman;
@@ -36,6 +42,8 @@ extern Character wife;
 extern Character miller;
 extern Character bell;
 extern Character chars[5];
+
+extern Dialogue policeDialogue1;
 
 /* the function the game calls */
 void drawCharacter(Character *c);

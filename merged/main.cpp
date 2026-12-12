@@ -30,6 +30,7 @@
 #include "house.h"
 #include "world.h"
 #include "characters.h"
+#include "quests.h"
 
 /* for character and collision testing
 typedef enum {
@@ -244,6 +245,9 @@ static void display()
     glLoadIdentity();
 
     glDisable(GL_DEPTH_TEST);
+    glDisable(GL_LIGHTING);
+
+    printObjective();
 
     for(int i = 0; i < 5; i++) {
         if(fabs(player.x - chars[i].x) <= 1.5
@@ -255,31 +259,10 @@ static void display()
         }
     }
 
-    switch(status)
-    {
-        case 1: printSome("Chief Jones:", 450, 390, 0.0f, 0.0f, 0.0f);
-                printSome("Hello There", 450, 370, 0.0f, 0.0f, 0.0f);
-                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
-                break;
-        case 2: printSome("Butler Albert:", 450, 390, 0.0f, 0.0f, 0.0f);
-                printSome("Welcome To The Game", 450, 370, 0.0f, 0.0f, 0.0f);
-                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
-                break;
-        case 3: printSome("Mrs. Smith:", 450, 390, 0.0f, 0.0f, 0.0f);
-                printSome("This Is The Initial Character Test", 450, 370, 0.0f, 0.0f, 0.0f);
-                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
-                break;
-        case 4: printSome("Mr. Miller:", 450, 390, 0.0f, 0.0f, 0.0f);
-                printSome("I Don't Know What Other Test Text To Add", 450, 370, 0.0f, 0.0f, 0.0f);
-                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
-                break;
-        case 5: printSome("Miss Bell:", 450, 390, 0.0f, 0.0f, 0.0f);
-                printSome("Seeing My Ideas Come To Life Is Fun!", 450, 370, 0.0f, 0.0f, 0.0f);
-                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
-                break;
-    }
+    questLogic();
 
     glEnable(GL_DEPTH_TEST);
+    glEnable(GL_LIGHTING);
 
     glPopMatrix();
     glMatrixMode(GL_PROJECTION);
@@ -366,6 +349,60 @@ static void keyboard(unsigned char key, int, int)
     if (cameraGetMode() == CAM_PLAYER) {
         // W A S D: move the player,  E: talk to a character near you
         float step = 0.15f;
+
+        if(key == 32)
+        {
+            switch(status){
+            case 1: if(policeCount >= 12)
+            {
+                status = defaultCam;
+                policeCount = 0;
+                glutPostRedisplay();
+                return;
+            }
+            policeCount++;
+            glutPostRedisplay(); break;
+
+            case 2: if(butlerCount >= 26)
+            {
+                status = defaultCam;
+                butlerCount = 0;
+                glutPostRedisplay();
+                return;
+            }
+            butlerCount++;
+            glutPostRedisplay(); break;
+
+            case 3: if(wifeCount >= 33)
+            {
+                status = defaultCam;
+                wifeCount = 0;
+                glutPostRedisplay();
+                return;
+            }
+            wifeCount++;
+            glutPostRedisplay(); break;
+
+            case 4: if(millerCount >= 24)
+            {
+                status = defaultCam;
+                millerCount = 0;
+                glutPostRedisplay();
+                return;
+            }
+            millerCount++;
+            glutPostRedisplay(); break;
+
+            case 5: if(bellCount >= 36)
+            {
+                status = defaultCam;
+                bellCount = 0;
+                glutPostRedisplay();
+                return;
+            }
+            bellCount++;
+            glutPostRedisplay(); break;
+        }}
 
         if(status == 0) {
             float nextX = player.x;

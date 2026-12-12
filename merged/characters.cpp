@@ -52,6 +52,20 @@ Character bell = {
 
 Character chars[] = {policeman, butler, wife, miller, bell};
 
+Dialogue policeDialogue1 = {policeman,
+                           {"Hello, Mr Detective. We are very glad you arrived.", "This is the situation so far:",
+                            "A businessman named Mr Smith had invited two of his co-workers - Mr Miller and Ms Bell - to a meeting over dinner.",
+                            "After dinner, he had gone to retrieve something from his office, when the lights went out.",
+                            "We found a servant who had died of poisoning near the electricity breaker.",
+                            "We suspect someone had bribed her to cut the power then wanted to silence her for good.",
+                            "Not too long afterwards, the backup generators started up.",
+                            "This was followed by the sound of Mr Smith's office window breaking.",
+                            "But, by the time the butler made it into the office, all he found was his dead employer.",
+                            "We have narrowed down the suspects to these four:", "The two guests, the butler, and Mr Smith's wife.",
+                            "You can go ahead and start investigating the scene of the crime.",
+                            "Then you can question the suspects. They are all waiting for you in the dining room."},
+                            false};
+
 /* some basic functions for quickly drawing shapes */
 static void cubeAt(float x, float y, float z,
                    float sx, float sy, float sz, Color col)
