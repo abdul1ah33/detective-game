@@ -55,8 +55,14 @@
 		<Unit filename="house.cpp" />
 		<Unit filename="house.h" />
 		<Unit filename="main.cpp" />
+		<Unit filename="office.cpp" />
+		<Unit filename="office.h" />
+		<Unit filename="quests.cpp" />
+		<Unit filename="quests.h" />
 		<Unit filename="shapes.cpp" />
 		<Unit filename="shapes.h" />
+		<Unit filename="storage.cpp" />
+		<Unit filename="storage.h" />
 		<Unit filename="wall_decor.cpp" />
 		<Unit filename="wall_decor.h" />
 		<Unit filename="world.cpp" />

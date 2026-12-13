@@ -8,9 +8,19 @@ typedef struct {
     int maxSteps;
 } questObjective;
 
+typedef struct {
+    const char* objectName;
+    bool interacted;
+    const char** text;
+    int lineCount;
+} objectInteract;
+
 extern questObjective quests[];
 extern int activeQuest;
-extern int policeCount;
+extern const char** activeObjectText;
+extern int objectLineCount;
+extern float textTimer;
+
 extern int policeCount;
 extern int butlerCount;
 extern int wifeCount;
@@ -19,6 +29,7 @@ extern int millerCount;
 
 void questLogic(void);
 void printObjective(void);
+void printObject(void);
 void objectInteraction(const char* objectName);
 
 #endif // QUESTS_H_INCLUDED

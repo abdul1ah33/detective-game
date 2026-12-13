@@ -5,6 +5,7 @@
 #include "characters.h"
 #include "world.h"
 #include "camera.h"
+#include "office.h"
 
 extern void printSome(char *str, int x, int y, float r, float g, float b);
 extern void drawSquare(float x, float y, float len, float r, float g, float b);
@@ -13,11 +14,89 @@ questObjective quests[] = {{"Talk to the Chief of Police", false, 0, 1}, {"Exami
                            {"Question the suspects in the Dining Room", false, 0, 4}, {"Temporary text", false, 0, 1}};
 
 int activeQuest = 0;
+const char** activeObjectText = NULL;
+int objectLineCount = 0;
+float textTimer = 0.0f;
+
 int policeCount = 0;
 int butlerCount = 0;
 int wifeCount = 0;
 int bellCount = 0;
 int millerCount = 0;
+
+const char* computerText[] = {
+    "Mr Smith's personal computer. It remains locked after his demise and would need to get hacked into for a more thorough investigation."
+};
+
+const char* bookshelfText[] = {
+    "A bookshelf carrying an assortment of books. Topics vary from classical novels to financial research."
+};
+
+const char* safeTextLocked[] = {
+    "Mr Smith's locked safe, requiring a four-digit number to unlock.",
+    "Perhaps the passkey is made up of numbers that were very important to him?"
+};
+
+const char* safeTextOpen[] = {
+    "Mr Smith's safe has been opened. It carries documents proving embezzlement and fraud in his company.",
+    "Another paper shows a list of names, with two of them being circled: Miller, and Bell."
+};
+
+const char* chalkText[] = {
+    "The place where the body was found. The victim was found to have died from asphyxiation, with clear markings of a grip around his throat.",
+    "Next to the body lay a ripped pearl bracelet, who could have dropped it here?"
+};
+
+const char* windowText[] = {
+    "A broken window. The lack of glass shards on the floor shows that it has been broken from the inside of the office.",
+    "Policemen found a kettle throw in the front lawn amongst the shards, showing that that was the item used to break through."
+};
+
+const char* fridgeText[] = {
+    "Just your average fridge, nothing strange here."
+};
+
+const char* ovenText[] = {
+    "An oven. It still carries some remnant of heat from the dinner that turned into a crime scene."
+};
+
+const char* boxText[] = {
+    "An open box. The only item in it is this perfectly-sized and very detailed screwdriver."
+};
+
+const char* breakerText[] = {
+    "According to Chief Jones, this is where they found a young servant after she was bribed to cut the power.",
+    "Unfortunately, she never got to spent that money, as whoever paid her off wasn't planning on letting her walk out of this place tonight."
+};
+
+objectInteract interactions[] = {
+    { "Computer",      false, computerText,   1 },
+    { "Bookshelf",     false, bookshelfText,  1 },
+    { "Safe",          false, safeTextLocked, 2 },   //safe starts locked
+    { "Chalk outline", false, chalkText,      2 },
+    { "Broken window", false, windowText,     2 },
+    { "Fridge",        true , fridgeText,     1 },
+    { "Oven",          true , ovenText,       1 },
+    { "Open box",      true , boxText,        1 },
+    { "Breaker box",   true , breakerText,    2 }
+};
+
+void Timer(int value) {
+    if(value == 0) //timer for object interactions
+    {
+        if (activeObjectText != NULL) {
+        textTimer += 0.01f;
+
+        if (textTimer >= 4.0f) {  // after 4 seconds
+            activeObjectText = NULL;
+            objectLineCount = 0;
+            textTimer = 0.0f;
+        }}
+    }
+
+    glutTimerFunc(10, Timer, value);
+    glutPostRedisplay();
+}
 
 void printObjective(void)
 {
@@ -45,11 +124,39 @@ void printObjective(void)
     }
 }
 
+/*void printObject(void)
+{
+    if(objectLineCount == 1)
+    {
+        drawSquare(350-7*strlen(activeObjectText[0])-2, 20, 14*strlen(activeObjectText[0]), 0.0f, 0.0f, 0.0f);
+        printSome((char*)activeObjectText[0] ,350-7*strlen(activeObjectText[0]), 22, 1.0f, 1.0f, 1.0f);
+    }
+    else if(objectLineCount == 2)
+    {
+        //drawSquare(350-7*strlen(activeObjectText[0]), 20, 14*strlen(activeObjectText[0]), 0.0f, 0.0f, 0.0f);
+    }
+}*/
+
 void objectInteraction(const char* objectName)
 {
     if(activeQuest >= 1)
     {
+        textTimer = 0.0f;
 
+        for(int i = 0; i < 9; i++)
+        {
+            if(strcmp(objectName, interactions[i].objectName) == 0)
+            {
+                activeObjectText = interactions[i].text;
+                objectLineCount = interactions[i].lineCount;
+            }
+
+            if(!interactions[i].interacted)
+            {
+                quests[1].currentStep++;
+                interactions[i].interacted = true;
+            }
+        }
     }
 }
 
