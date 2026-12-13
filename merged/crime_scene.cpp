@@ -1,6 +1,8 @@
 #include <GL/glut.h>
 #include "crime_scene.h"
+#include <cmath>
 #include "shapes.h"
+#include "furniture.h"   // for COUNTER_HEIGHT (the knife lies on the counter)
 
 /* ---------------------------------------------------------------------
  *  CHALK OUTLINE
@@ -188,12 +190,93 @@ void drawBrokenWindow(float x, float z)
     glEnd();
 
     // 4) the glass pieces on the floor, just above it so they do not flicker
+    /*
     glBegin(GL_TRIANGLES);
     for (int i = 0; i < NUM_FLOOR_GLASS; i++)
         glVertex3f(WIN_X1 + floorGlass[i][0],
                    0.01f,
                    WIN_Z + floorGlass[i][1]);
     glEnd();
+    */
 
     glEnable(GL_LIGHTING);
+}
+
+/* ---------------------------------------------------------------------
+ *  BRACELET (on the floor)
+ *
+ *   top view:     o o o
+ *               o       o      12 small gold balls (beads)
+ *               o   +   o      in a circle around the centre
+ *               o       o
+ *                 o o o
+ *
+ *  Each bead goes around the circle with cos / sin:
+ *    angle of bead i = i * (360 / 12) degrees
+ *    x = centre + r * cos(angle),   z = centre + r * sin(angle)
+ * ------------------------------------------------------------------- */
+void drawBracelet(float x, float z)
+{
+    int   beads = 12;
+    float r     = 0.06f;    // radius of the ring (12 cm across)
+    float bead  = 0.014f;   // radius of one bead
+
+    glColor3f(0.90f, 0.72f, 0.20f);   // gold
+    for (int i = 0; i < beads; i++) {
+        float a = i * (2 * 3.14159f / beads);           // angle in radians
+        drawSphere(x + r * cosf(a), bead, z + r * sinf(a), bead);   // y = bead: it sits on the floor
+    }
+}
+
+/* ---------------------------------------------------------------------
+ *  KNIFE (lying on the kitchen counter, pointing +X before the turn)
+ *
+ *   top view:   [==handle==]|==blade=====>      * = blood drops
+ *                        *        *    *
+ *                             *
+ *
+ *  Every blood drop is a very flat red cylinder (a circle 1 mm tall).
+ * ------------------------------------------------------------------- */
+
+// the blood drops: { x, z, radius }, measured from the middle of the knife
+static const float blood[][3] = {
+    //   x        z       r
+    {  0.10f,   0.000f,  0.010f },   // on the blade
+    {  0.18f,  -0.004f,  0.007f },   // on the blade
+    {  0.14f,   0.070f,  0.025f },   // on the counter, next to the blade
+    {  0.25f,  -0.060f,  0.014f },   // on the counter, near the tip
+    { -0.04f,   0.080f,  0.011f },   // on the counter, near the handle
+    {  0.04f,  -0.075f,  0.008f },   // on the counter
+};
+static const int NUM_BLOOD = sizeof(blood) / sizeof(blood[0]);
+
+void drawKnife(float x, float z, float turn)
+{
+    float y = COUNTER_HEIGHT;          // everything lies on top of the counter
+
+    glPushMatrix();
+    glTranslatef(x, y, z);
+    glRotatef(turn, 0, 1, 0);
+
+    glColor3f(0.08f, 0.08f, 0.08f);                                    // black handle
+    drawBox(-0.14f, 0.0f, -0.016f,  0.0f, 0.024f, 0.016f);
+
+    glColor3f(0.50f, 0.50f, 0.52f);                                    // metal piece between them
+    drawBox(0.0f, 0.0f, -0.020f,  0.012f, 0.026f, 0.020f);
+
+    glColor3f(0.80f, 0.80f, 0.83f);                                    // the blade (thin)
+    drawBox(0.012f, 0.004f, -0.022f,  0.20f, 0.010f, 0.014f);
+    drawBox(0.20f,  0.004f, -0.012f,  0.24f, 0.010f, 0.008f);          // narrower near the tip
+
+    // the blood drops. The ones on the blade start on top of the blade,
+    // the others on the counter (1 mm above it, so they don't flicker)
+    glColor3f(0.50f, 0.02f, 0.02f);                                    // dark red
+    for (int i = 0; i < NUM_BLOOD; i++) {
+        float bx = blood[i][0], bz = blood[i][1], br = blood[i][2];
+        bool onBlade = (bx > 0.012f && bx < 0.24f && bz > -0.022f && bz < 0.014f);
+        float by = onBlade ? 0.010f : 0.001f;
+        drawCylinder(bx, by, bz,  br, br, 0.001f);
+    }
+
+    glPopMatrix();
 }

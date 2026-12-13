@@ -395,3 +395,41 @@ void drawOven(float x, float z, float turn)
 
     glPopMatrix();
 }
+
+/* ---------------------------------------------------------------------
+ *  DINING TABLE  (same idea as the desk, just bigger, + a cloth runner)
+ *
+ *   top view:
+ *    +----------------------------------+
+ *    |o                                o|    o = legs
+ *    |  ==============================  |    = = red cloth runner
+ *    |o                                o|
+ *    +----------------------------------+
+ * ------------------------------------------------------------------- */
+void drawDiningTable(float x, float z)
+{
+    float halfW = 1.6f;    // table is 3.2 m wide (along X)
+    float halfD = 0.7f;    // table is 1.4 m deep (along Z)
+    float h     = 1.0f;    // height of the table top surface (taller than the desk)
+    float top   = 0.05f;   // thickness of the table top
+    float leg   = 0.08f;   // legs are 8 cm x 8 cm
+    float in    = 0.08f;   // legs stand 8 cm in from the corners
+
+    glColor3f(0.45f, 0.28f, 0.14f);   // wood
+
+    // the top: its upper surface is at h
+    drawBox(x - halfW, h - top, z - halfD,
+            x + halfW, h,       z + halfD);
+
+    // 4 legs
+    float legTop = h - top;
+    drawBox(x - halfW + in,       0, z - halfD + in,         x - halfW + in + leg, legTop, z - halfD + in + leg);  // back left
+    drawBox(x + halfW - in - leg, 0, z - halfD + in,         x + halfW - in,       legTop, z - halfD + in + leg);  // back right
+    drawBox(x - halfW + in,       0, z + halfD - in - leg,   x - halfW + in + leg, legTop, z + halfD - in);        // front left
+    drawBox(x + halfW - in - leg, 0, z + halfD - in - leg,   x + halfW - in,       legTop, z + halfD - in);        // front right
+
+    // the cloth runner: a thin red strip along the middle, 2 mm above the top
+    glColor3f(0.55f, 0.12f, 0.12f);
+    drawBox(x - halfW + 0.2f, h, z - 0.15f,
+            x + halfW - 0.2f, h + 0.002f, z + 0.15f);
+}

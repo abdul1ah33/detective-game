@@ -54,6 +54,12 @@ void drawCupboard(float x, float z, float turn);
 // black front with 4 yellow knobs and a grey glass window
 void drawOven(float x, float z, float turn);
 
+/* ---------------- DINING ROOM ---------------- */
+
+// a big dining table (3.2 x 1.4, 1.0 tall) on 4 legs, with a cloth runner along the middle.
+// (the chairs around it are normal chairs, turned with the 'turn' column)
+void drawDiningTable(float x, float z);
+
 // (where each piece stands is decided in the objects[] table in world.cpp)
 
 #endif

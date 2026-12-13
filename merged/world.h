@@ -39,7 +39,10 @@ enum ObjectType {
     OPEN_BOX,
     BREAKER,         // on a wall: x, z = the point on the wall's inside face
     SCREWDRIVER,     // lying on the floor: walk over it
-    SAFE             // office piece (see office.h): can be turned too
+    SAFE,            // office piece (see office.h): can be turned too
+    BRACELET,        // crime scene: on the floor, walk over it
+    KNIFE,           // crime scene: on a kitchen counter, give it the counter's x, z
+    DINING_TABLE
 };
 
 // one row of the objects[] table

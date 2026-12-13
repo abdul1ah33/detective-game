@@ -23,17 +23,32 @@ static const WorldObject objects[] = {
 
     // --- office ---
     { DESK,          15.5f,  1.2f,   0,                0 },
-    { DESK,          15.5f,  10.0f,   0,                0 },
-    { DESK,          18.0f,  10.0f,   0,                0 },
     { COMPUTER,      15.5f,  1.2f,   "Computer",       "The computer is still on." },
     { CHAIR,         15.5f,  2.05f,  0,                0 },
     { BOOKSHELF,     18.2f,  0.29f,  "Bookshelf",      "Rows of old books." },
-    //  turned -90 so its door looks into the room (-X), centre x = 20.9 - 0.25
-    { SAFE,          20.65f, 1.5f,   "Safe",           "A black safe.",   -90 },
+    //  the safe: right of the broken window, back against the top wall.
+    //  the window frame ends at x = 12.76 -> safe from 12.8 to 13.4, centre x = 13.1
+    //  inside face of the wall z = 0.1, the safe is 0.5 deep -> centre z = 0.35
+    { SAFE,          13.1f,  0.35f,  "Safe",           "A black safe." },
 
     // --- crime scene (office) ---
     { CHALK_OUTLINE, 12.3f,  2.4f,   "Chalk outline",  "This is where the body was found." },
-    { BROKEN_WINDOW, 12.0f,  0.1f,   "Broken window",  "The glass is on the inside of the room." },
+    { BROKEN_WINDOW, 12.0f,  0.1f,   "Broken window",  "The glass is on the outside of the room." },
+    { BRACELET,      11.45f, 2.15f,  0,       0 },   // next to the outline's left hand
+
+    // --- dining room ---
+    //  the table in the middle of the room (x 3..21 -> 12, z 6.5..12 -> 9.25)
+    //  a chair faces -Z with turn 0, so: below the table turn 0, above it 180,
+    //  left end -90 (faces +X), right end 90 (faces -X)
+    { DINING_TABLE,  12.0f,  9.25f,  0,                0 },
+    //  the table is 3.2 x 1.4: its edges are x 10.4..13.6, z 8.55..9.95,
+    //  every chair centre is 0.2 outside an edge
+    { CHAIR,         11.2f,  8.35f,  0,                0,   180 },   // above the table (2)
+    { CHAIR,         12.8f,  8.35f,  0,                0,   180 },
+    { CHAIR,         11.2f, 10.15f,  0,                0 },          // below the table (2)
+    { CHAIR,         12.8f, 10.15f,  0,                0 },
+    { CHAIR,         10.2f,  9.25f,  0,                0,   -90 },   // left end
+    { CHAIR,         13.8f,  9.25f,  0,                0,    90 },   // right end
 
     // --- plants ---
     { PLANT,          4.3f,  0.55f,  0,                0 },   // entrance: left of the front door
@@ -47,6 +62,7 @@ static const WorldObject objects[] = {
     { FRIDGE,        24.3f,  6.95f,  "Fridge",         "Cold food, nothing strange... yet." },
     { CUPBOARD,      25.1f,  6.9f,   0,                0 },
     { CUPBOARD,      25.9f,  6.9f,   0,                0 },
+    { KNIFE,         25.9f,  6.95f,  "Knife",          "A kitchen knife with blood on it.",   20 },   // on this cupboard's counter
     { CUPBOARD,      26.7f,  6.9f,   0,                0 },
     { CUPBOARD,      27.5f,  6.9f,   0,                0 },   // the corner one
     //  right wall (inside face x = 27.9): turned -90, so they look into the room (-X)
@@ -92,6 +108,9 @@ static const float typeSize[][2] = {
     {  0.00f,  0.00f },   // BREAKER       (it is on the wall, the wall blocks)
     {  0.00f,  0.00f },   // SCREWDRIVER   (on the floor, walk over it)
     {  0.30f,  0.29f },   // SAFE          (0.6 x 0.5, + the 4 cm door in front)
+    {  0.00f,  0.00f },   // BRACELET      (on the floor, walk over it)
+    {  0.00f,  0.00f },   // KNIFE         (on the counter, the counter blocks)
+    {  1.60f,  0.70f },   // DINING_TABLE  (3.2 x 1.4)
 };
 
 
@@ -100,7 +119,13 @@ static void drawObject(const WorldObject &o)
 {
     switch (o.type) {
         case DESK:          drawDesk(o.x, o.z);         break;
-        case CHAIR:         drawChair(o.x, o.z);        break;
+        case CHAIR:                                     // turned with the 'turn' column:
+            glPushMatrix();                             // move to the chair's place, turn there,
+            glTranslatef(o.x, 0, o.z);                  // then draw it at (0, 0)
+            glRotatef(o.turn, 0, 1, 0);
+            drawChair(0, 0);
+            glPopMatrix();
+            break;
         case COMPUTER:      drawComputer(o.x, o.z);     break;
         case BOOKSHELF:     drawBookshelf(o.x, o.z);    break;
         case PLANT:         drawPlant(o.x, o.z);        break;
@@ -115,6 +140,9 @@ static void drawObject(const WorldObject &o)
         case BREAKER:       drawBreaker(o.x, o.z, o.turn);      break;
         case SCREWDRIVER:   drawScrewdriver(o.x, o.z, o.turn);  break;
         case SAFE:          drawSafe(o.x, o.z, o.turn);         break;
+        case BRACELET:      drawBracelet(o.x, o.z);             break;
+        case KNIFE:         drawKnife(o.x, o.z, o.turn);        break;
+        case DINING_TABLE:  drawDiningTable(o.x, o.z);          break;
     }
 }
 
