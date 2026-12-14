@@ -29,7 +29,7 @@ static const WorldObject objects[] = {
     //  the safe: right of the broken window, back against the top wall.
     //  the window frame ends at x = 12.76 -> safe from 12.8 to 13.4, centre x = 13.1
     //  inside face of the wall z = 0.1, the safe is 0.5 deep -> centre z = 0.35
-    { SAFE,          13.1f,  0.35f,  "Safe",           "A black safe." },
+    { SAFE,          20.6f,  2.0f,  "Safe",           "A black safe.", -90 },
     //  the filing cabinet: right of the safe (the safe ends at x = 13.4), back on the top wall
     //  it is 0.46 wide -> x 13.5..13.96, centre 13.73.   0.6 deep -> centre z = 0.1 + 0.3
     { FILING_CABINET, 13.73f, 0.4f,  "Filing cabinet", "A grey metal filing cabinet." },
