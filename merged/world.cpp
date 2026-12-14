@@ -56,10 +56,10 @@ static const WorldObject objects[] = {
     { CHAIR,         13.8f,  9.25f,  0,                0,    90 },   // right end
 
     // --- plants ---
-    { PLANT,          4.3f,  0.55f,  0,                0 },   // entrance: left of the front door
-    { PLANT,          7.7f,  0.55f,  0,                0 },   // entrance: right of the front door
-    { PLANT,         20.45f, 0.55f,  0,                0 },   // office: top-right corner
-    { PLANT,          3.55f, 11.45f, 0,                0 },   // dining room: bottom-left corner
+    { PLANT,          4.3f,  0.55f,  "plant1",                "text for plant 1" },   // entrance: left of the front door
+    { PLANT,          7.7f,  0.55f,  "plant2",                "text for plant 2" },   // entrance: right of the front door
+    { PLANT,         20.45f, 0.55f,  "plant3",                "text for plant 3" },   // office: top-right corner
+    { PLANT,          3.55f, 11.45f, "plant4",                "text for plant 4" },   // dining room: bottom-left corner
 
     // --- kitchen ---
     //  top wall (inside face z = 6.6): pieces are 0.6 deep -> centre z = 6.9
