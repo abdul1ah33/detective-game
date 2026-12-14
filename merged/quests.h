@@ -17,6 +17,7 @@ typedef struct {
 
 extern questObjective quests[];
 extern int activeQuest;
+extern objectInteract interactions[];
 extern const char** activeObjectText;
 extern int objectLineCount;
 extern float textTimer;
@@ -27,6 +28,7 @@ extern int wifeCount;
 extern int bellCount;
 extern int millerCount;
 
+void Timer(int value);
 void questLogic(void);
 void printObjective(void);
 void printObject(void);

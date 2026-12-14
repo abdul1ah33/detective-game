@@ -257,8 +257,15 @@ static void display()
         }
     }
 
+    if(findNearby(player.x, player.z) != 0)
+    {
+        drawSquare(320, 50, 100, 0.0f, 0.0f, 0.0f);
+        printSome("Press [E] to interact", 320, 50, 1.0, 1.0, 1.0);
+    }
+
     questLogic();
     printObjective();
+    printObject();
 
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_LIGHTING);
@@ -541,6 +548,7 @@ int main(int argc, char *argv[])
     glutReshapeFunc(reshape);
     glutKeyboardFunc(keyboard);
     glutSpecialFunc(special);
+    glutTimerFunc(10, Timer, 0);
 
     initGL();
     glutMainLoop();

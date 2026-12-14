@@ -10,8 +10,10 @@
 extern void printSome(char *str, int x, int y, float r, float g, float b);
 extern void drawSquare(float x, float y, float len, float r, float g, float b);
 
-questObjective quests[] = {{"Talk to the Chief of Police", false, 0, 1}, {"Examine the office", false, 0, 3},
-                           {"Question the suspects in the Dining Room", false, 0, 4}, {"Temporary text", false, 0, 1}};
+questObjective quests[] = {{"Talk to the Chief of Police", false, 0, 1}, {"Examine the office", false, 0, 5},
+                           {"Question the suspects in the Dining Room", false, 0, 4}, {"Find the PIN to unlock the safe", false, 0, 1},
+                           {"Hack the computer to find more information", false, 0, 1},
+                           {"Tell the Chief of Police who the real murderer is", false, 0, 1}};
 
 int activeQuest = 0;
 const char** activeObjectText = NULL;
@@ -24,12 +26,14 @@ int wifeCount = 0;
 int bellCount = 0;
 int millerCount = 0;
 
-const char* computerText[] = {
-    "Mr Smith's personal computer. It remains locked after his demise and would need to get hacked into for a more thorough investigation."
+const char* computerTextLocked[] = {
+    "Mr Smith's personal computer. It remains locked after his demise",
+    "and would need to get hacked into for a more thorough investigation."
 };
 
 const char* bookshelfText[] = {
-    "A bookshelf carrying an assortment of books. Topics vary from classical novels to financial research."
+    "A bookshelf carrying an assortment of books.",
+    "Topics vary from classical novels to financial research."
 };
 
 const char* safeTextLocked[] = {
@@ -43,13 +47,15 @@ const char* safeTextOpen[] = {
 };
 
 const char* chalkText[] = {
-    "The place where the body was found. The victim was found to have died from asphyxiation, with clear markings of a grip around his throat.",
-    "Next to the body lay a ripped pearl bracelet, who could have dropped it here?"
+    "The place where the body was found. The victim was found to have died from asphyxiation,",
+    "with clear markings of a grip around his throat. Next to the body lay a ripped pearl bracelet,",
+    "Who could have dropped it here?"
 };
 
 const char* windowText[] = {
-    "A broken window. The lack of glass shards on the floor shows that it has been broken from the inside of the office.",
-    "Policemen found a kettle throw in the front lawn amongst the shards, showing that that was the item used to break through."
+    "A broken window. The lack of glass shards on the floor shows that it has been broken",
+    "from the inside of the office. Policemen found a kettle throw in the front lawn amongst the shards,",
+    "showing that that was the item used to break through."
 };
 
 const char* fridgeText[] = {
@@ -65,20 +71,21 @@ const char* boxText[] = {
 };
 
 const char* breakerText[] = {
-    "According to Chief Jones, this is where they found a young servant after she was bribed to cut the power.",
-    "Unfortunately, she never got to spent that money, as whoever paid her off wasn't planning on letting her walk out of this place tonight."
+    "According to Chief Jones, this is where they found a young servant after she was bribed",
+    "to cut the power. Unfortunately, she never got to spent that money, as whoever paid her off",
+    "wasn't planning on letting her walk out of this place tonight."
 };
 
 objectInteract interactions[] = {
-    { "Computer",      false, computerText,   1 },
-    { "Bookshelf",     false, bookshelfText,  1 },
-    { "Safe",          false, safeTextLocked, 2 },   //safe starts locked
-    { "Chalk outline", false, chalkText,      2 },
-    { "Broken window", false, windowText,     2 },
-    { "Fridge",        true , fridgeText,     1 },
-    { "Oven",          true , ovenText,       1 },
-    { "Open box",      true , boxText,        1 },
-    { "Breaker box",   true , breakerText,    2 }
+    { "Computer",      false, computerTextLocked,   2 },
+    { "Bookshelf",     false, bookshelfText,        2 },
+    { "Safe",          false, safeTextLocked,       2 },   //safe starts locked
+    { "Chalk outline", false, chalkText,            3 },
+    { "Broken window", false, windowText,           3 },
+    { "Fridge",        true , fridgeText,           1 },
+    { "Oven",          true , ovenText,             1 },
+    { "Open box",      true , boxText,              1 },
+    { "Breaker box",   true , breakerText,          3 }
 };
 
 void Timer(int value) {
@@ -87,15 +94,17 @@ void Timer(int value) {
         if (activeObjectText != NULL) {
         textTimer += 0.01f;
 
-        if (textTimer >= 4.0f) {  // after 4 seconds
+        float duration = 1.0f * objectLineCount + 2.0f;
+
+        if (textTimer >= duration) {
             activeObjectText = NULL;
             objectLineCount = 0;
             textTimer = 0.0f;
-        }}
+            }
+        }
+        glutTimerFunc(10, Timer, 0);
+        glutPostRedisplay();
     }
-
-    glutTimerFunc(10, Timer, value);
-    glutPostRedisplay();
 }
 
 void printObjective(void)
@@ -124,23 +133,47 @@ void printObjective(void)
     }
 }
 
-/*void printObject(void)
+void printObject(void)
 {
-    if(objectLineCount == 1)
-    {
-        drawSquare(350-7*strlen(activeObjectText[0])-2, 20, 14*strlen(activeObjectText[0]), 0.0f, 0.0f, 0.0f);
-        printSome((char*)activeObjectText[0] ,350-7*strlen(activeObjectText[0]), 22, 1.0f, 1.0f, 1.0f);
+    if (activeObjectText == NULL || objectLineCount == 0) return;
+
+    // find the widest line using actual glyph widths
+    int maxW = 0;
+    for (int i = 0; i < objectLineCount; i++) {
+        int w = glutBitmapLength(GLUT_BITMAP_HELVETICA_12,
+                                 (const unsigned char*)activeObjectText[i]);
+        if (w > maxW) maxW = w;
     }
-    else if(objectLineCount == 2)
-    {
-        //drawSquare(350-7*strlen(activeObjectText[0]), 20, 14*strlen(activeObjectText[0]), 0.0f, 0.0f, 0.0f);
+
+    int boxW = maxW + 20;
+    int boxH = objectLineCount * 20 + 10;
+    int boxX = 350 - boxW / 2;
+    int boxY = 20;
+
+    // box
+    glColor3f(0.0f, 0.0f, 0.0f);
+    glBegin(GL_QUADS);
+        glVertex2d(boxX,        boxY);
+        glVertex2d(boxX + boxW, boxY);
+        glVertex2d(boxX + boxW, boxY + boxH);
+        glVertex2d(boxX,        boxY + boxH);
+    glEnd();
+
+    // each line, centered using its ACTUAL pixel width
+    for (int i = 0; i < objectLineCount; i++) {
+        int w = glutBitmapLength(GLUT_BITMAP_HELVETICA_12,
+                                 (const unsigned char*)activeObjectText[i]);
+        int textX = 350 - w / 2 + 60;
+        int textY = boxY + boxH - 18 - (i * 20);
+        printSome((char*)activeObjectText[i], textX, textY, 1.0f, 1.0f, 1.0f);
     }
-}*/
+}
 
 void objectInteraction(const char* objectName)
 {
     if(activeQuest >= 1)
     {
+        if(safeOpen == true) interactions[2].text = safeTextOpen;
         textTimer = 0.0f;
 
         for(int i = 0; i < 9; i++)
@@ -149,12 +182,13 @@ void objectInteraction(const char* objectName)
             {
                 activeObjectText = interactions[i].text;
                 objectLineCount = interactions[i].lineCount;
-            }
 
-            if(!interactions[i].interacted)
-            {
-                quests[1].currentStep++;
-                interactions[i].interacted = true;
+                if(!interactions[i].interacted)
+                {
+                    quests[1].currentStep++;
+                    interactions[i].interacted = true;
+                }
+                break;
             }
         }
     }
@@ -166,11 +200,11 @@ void questLogic(void)
     {
         quests[activeQuest].done = true;
 
-        if (activeQuest == 0)
+        /*if (activeQuest == 0)
         {
             activeQuest = 2; //temporarily skipping the object interaction
         }
-        else
+        else*/
             activeQuest++;
     }
 
@@ -235,5 +269,10 @@ void questLogic(void)
                 printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
                 break;
         }
+    }
+
+    if(activeQuest == 3)
+    {
+        if(safeOpen == true) quests[3].currentStep++;
     }
 }
