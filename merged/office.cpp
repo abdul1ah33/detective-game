@@ -3,7 +3,7 @@
 #include "shapes.h"
 
 // change this to see the safe open (true) or closed (false)
-bool safeOpen = false;
+bool safeOpen = true;
 
 /* =====================================================================
  *  ONE SHEET OF PAPER lying flat, centre (0, 0), at height y.
@@ -142,6 +142,51 @@ void drawSafe(float x, float z, float turn)
         }
 
     glPopMatrix();   // end of the door
+
+    glPopMatrix();
+}
+
+/* ---------------------------------------------------------------------
+ *  FILING CABINET (back against a wall, drawers in the front)
+ *
+ *   front view:   +-----------+
+ *                 | [label]   |
+ *                 |   ====    |   <- one drawer: front panel, label, handle
+ *                 |-----------|
+ *                 |   ...     |   x 4 drawers, drawn with a loop
+ *                 +-----------+
+ *
+ *  Each drawer front is a bit smaller than its space, so the grey body
+ *  shows as a thin line between the drawers.
+ * ------------------------------------------------------------------- */
+void drawFilingCabinet(float x, float z, float turn)
+{
+    float hw = 0.23f, hd = 0.30f;   // half width, half depth: 0.46 x 0.6
+    float h  = 1.32f;               // 1.32 tall
+    int   drawers = 4;
+    float base = 0.06f;             // the bottom strip under the drawers
+    float dh = (h - base) / drawers;   // height of one drawer
+
+    glPushMatrix();
+    glTranslatef(x, 0, z);
+    glRotatef(turn, 0, 1, 0);
+
+    glColor3f(0.42f, 0.44f, 0.47f);                     // grey metal body
+    drawBox(-hw, 0, -hd,  hw, h, hd);
+
+    for (int i = 0; i < drawers; i++) {
+        float y0 = base + i * dh;                       // bottom of this drawer
+        float y1 = y0 + dh;                             // top of this drawer
+
+        glColor3f(0.55f, 0.57f, 0.60f);                 // drawer front, sticks out 1.5 cm
+        drawBox(-hw + 0.02f, y0 + 0.01f, hd,  hw - 0.02f, y1 - 0.01f, hd + 0.015f);
+
+        glColor3f(0.92f, 0.90f, 0.80f);                 // the paper label
+        drawBox(-0.05f, y1 - 0.07f, hd + 0.015f,  0.05f, y1 - 0.04f, hd + 0.018f);
+
+        glColor3f(0.15f, 0.15f, 0.16f);                 // the handle, under the label
+        drawBox(-0.08f, y1 - 0.12f, hd + 0.015f,  0.08f, y1 - 0.10f, hd + 0.04f);
+    }
 
     glPopMatrix();
 }

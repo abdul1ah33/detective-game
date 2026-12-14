@@ -42,7 +42,10 @@ enum ObjectType {
     SAFE,            // office piece (see office.h): can be turned too
     BRACELET,        // crime scene: on the floor, walk over it
     KNIFE,           // crime scene: on a kitchen counter, give it the counter's x, z
-    DINING_TABLE
+    DINING_TABLE,
+    RUG,             // on the floor: walk over it
+    FILING_CABINET,  // office piece (see office.h): can be turned
+    BAG              // on the dining table: give it a point on the table
 };
 
 // one row of the objects[] table

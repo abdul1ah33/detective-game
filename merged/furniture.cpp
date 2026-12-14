@@ -410,7 +410,7 @@ void drawDiningTable(float x, float z)
 {
     float halfW = 1.6f;    // table is 3.2 m wide (along X)
     float halfD = 0.7f;    // table is 1.4 m deep (along Z)
-    float h     = 1.0f;    // height of the table top surface (taller than the desk)
+    float h     = DINING_TABLE_HEIGHT;   // height of the table top (see furniture.h)
     float top   = 0.05f;   // thickness of the table top
     float leg   = 0.08f;   // legs are 8 cm x 8 cm
     float in    = 0.08f;   // legs stand 8 cm in from the corners
@@ -432,4 +432,77 @@ void drawDiningTable(float x, float z)
     glColor3f(0.55f, 0.12f, 0.12f);
     drawBox(x - halfW + 0.2f, h, z - 0.15f,
             x + halfW - 0.2f, h + 0.002f, z + 0.15f);
+}
+
+/* ---------------------------------------------------------------------
+ *  RUG (flat on the floor, under the dining table)
+ *
+ *   top view:
+ *    +------------------------------+   <- dark red border
+ *    | +--------------------------+ |   <- thin gold line
+ *    | |   |                  |   | |   <- red middle, with a gold
+ *    | |   |                  |   | |      line across each end
+ *    | +--------------------------+ |
+ *    +------------------------------+
+ *
+ *  Every layer is 2 mm higher than the one under it, so they don't flicker.
+ * ------------------------------------------------------------------- */
+void drawRug(float x, float z)
+{
+    float hw = 3.0f, hd = 1.8f;     // half width, half depth: 6.0 x 3.6
+
+    glColor3f(0.35f, 0.06f, 0.06f);                                    // dark red border
+    drawBox(x - hw, 0.0f, z - hd,  x + hw, 0.004f, z + hd);
+
+    glColor3f(0.80f, 0.62f, 0.25f);                                    // gold line
+    drawBox(x - hw + 0.15f, 0.004f, z - hd + 0.15f,  x + hw - 0.15f, 0.006f, z + hd - 0.15f);
+
+    glColor3f(0.60f, 0.12f, 0.10f);                                    // red middle
+    drawBox(x - hw + 0.20f, 0.006f, z - hd + 0.20f,  x + hw - 0.20f, 0.008f, z + hd - 0.20f);
+
+    glColor3f(0.80f, 0.62f, 0.25f);                                    // gold lines across the ends
+    drawBox(x - hw + 0.45f, 0.008f, z - hd + 0.20f,  x - hw + 0.50f, 0.010f, z + hd - 0.20f);
+    drawBox(x + hw - 0.50f, 0.008f, z - hd + 0.20f,  x + hw - 0.45f, 0.010f, z + hd - 0.20f);
+}
+
+/* ---------------------------------------------------------------------
+ *  BAG (on the dining table)
+ *
+ *   front view:        _||_          <- gold handle
+ *                    /      \        <- round top: a cylinder lying on its side
+ *                   |---[]---|       <- gold clasp in the front
+ *                   |        |       <- the body: a box
+ *                   +--------+
+ *
+ *  The cylinder's middle line is on the top edge of the box, so its
+ *  bottom half is hidden inside the box and only the round top shows.
+ * ------------------------------------------------------------------- */
+void drawBag(float x, float z, float turn)
+{
+    float hw = 0.35f, hd = 0.20f;   // half length, half depth: 0.7 x 0.4
+    float h  = 0.27f;               // height of the box part
+
+    glPushMatrix();
+    glTranslatef(x, DINING_TABLE_HEIGHT, z);   // it stands on the table
+    glRotatef(turn, 0, 1, 0);
+
+    glColor3f(0.12f, 0.08f, 0.06f);            // dark leather
+    drawBox(-hw, 0, -hd,  hw, h, hd);          // the body
+
+    // the round top: drawCylinder stands up (+Y), so turn it to lie along +X
+    glPushMatrix();
+    glTranslatef(-hw, h, 0);                   // start at the left end, on the top edge
+    glRotatef(-90, 0, 0, 1);                   // +Y now points along +X
+    drawCylinder(0, 0, 0,  hd, hd, 2 * hw);    // the tube, closed at the right end
+    drawCylinder(0, 0, 0,  hd, hd, 0.001f);    // a flat circle to close the left end
+    glPopMatrix();
+
+    glColor3f(0.75f, 0.60f, 0.20f);            // gold
+    float top = h + hd;                        // top of the round part
+    drawBox(-0.10f, top - 0.02f, -0.015f,  -0.08f, top + 0.10f, 0.015f);   // handle: left
+    drawBox( 0.08f, top - 0.02f, -0.015f,   0.10f, top + 0.10f, 0.015f);   //         right
+    drawBox(-0.10f, top + 0.08f, -0.015f,   0.10f, top + 0.10f, 0.015f);   //         top bar
+    drawBox(-0.03f, h - 0.03f, hd,  0.03f, h + 0.03f, hd + 0.01f);         // clasp in the front
+
+    glPopMatrix();
 }

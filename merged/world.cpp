@@ -30,6 +30,9 @@ static const WorldObject objects[] = {
     //  the window frame ends at x = 12.76 -> safe from 12.8 to 13.4, centre x = 13.1
     //  inside face of the wall z = 0.1, the safe is 0.5 deep -> centre z = 0.35
     { SAFE,          13.1f,  0.35f,  "Safe",           "A black safe." },
+    //  the filing cabinet: right of the safe (the safe ends at x = 13.4), back on the top wall
+    //  it is 0.46 wide -> x 13.5..13.96, centre 13.73.   0.6 deep -> centre z = 0.1 + 0.3
+    { FILING_CABINET, 13.73f, 0.4f,  "Filing cabinet", "A grey metal filing cabinet." },
 
     // --- crime scene (office) ---
     { CHALK_OUTLINE, 12.3f,  2.4f,   "Chalk outline",  "This is where the body was found." },
@@ -40,7 +43,9 @@ static const WorldObject objects[] = {
     //  the table in the middle of the room (x 3..21 -> 12, z 6.5..12 -> 9.25)
     //  a chair faces -Z with turn 0, so: below the table turn 0, above it 180,
     //  left end -90 (faces +X), right end 90 (faces -X)
+    { RUG,           12.0f,  9.25f,  0,                0 },          // under the table (draw it first)
     { DINING_TABLE,  12.0f,  9.25f,  0,                0 },
+    { BAG,           12.0f,  9.25f,  "Bag",            "A leather bag." },   // centre of the table
     //  the table is 3.2 x 1.4: its edges are x 10.4..13.6, z 8.55..9.95,
     //  every chair centre is 0.2 outside an edge
     { CHAIR,         11.2f,  8.35f,  0,                0,   180 },   // above the table (2)
@@ -111,6 +116,9 @@ static const float typeSize[][2] = {
     {  0.00f,  0.00f },   // BRACELET      (on the floor, walk over it)
     {  0.00f,  0.00f },   // KNIFE         (on the counter, the counter blocks)
     {  1.60f,  0.70f },   // DINING_TABLE  (3.2 x 1.4)
+    {  0.00f,  0.00f },   // RUG           (on the floor, walk over it)
+    {  0.23f,  0.30f },   // FILING_CABINET (0.46 x 0.6)
+    {  0.00f,  0.00f },   // BAG           (on the table, the table blocks)
 };
 
 
@@ -143,6 +151,9 @@ static void drawObject(const WorldObject &o)
         case BRACELET:      drawBracelet(o.x, o.z);             break;
         case KNIFE:         drawKnife(o.x, o.z, o.turn);        break;
         case DINING_TABLE:  drawDiningTable(o.x, o.z);          break;
+        case RUG:           drawRug(o.x, o.z);                  break;
+        case FILING_CABINET: drawFilingCabinet(o.x, o.z, o.turn); break;
+        case BAG:           drawBag(o.x, o.z, o.turn);          break;
     }
 }
 

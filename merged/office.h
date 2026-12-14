@@ -2,7 +2,8 @@
 #define OFFICE_H
 
 /*
- * office.h - the safe and the documents inside it, built from drawBox()
+ * office.h - the safe (with documents inside) and the filing cabinet,
+ *            built from drawBox()
  *
  * Same idea as storage.h: every function takes the CENTRE (x, z) on the
  * floor and a 'turn' in degrees (around the Y axis):
@@ -21,5 +22,8 @@ extern bool safeOpen;
 // a black safe: silver plate, handle, keypad, and documents inside
 // (a stack of papers, a notebook, and a tied folder on a shelf)
 void drawSafe(float x, float z, float turn);
+
+// a tall grey metal filing cabinet with 4 drawers (handle + label on each)
+void drawFilingCabinet(float x, float z, float turn);
 
 #endif

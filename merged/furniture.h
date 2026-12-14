@@ -55,10 +55,18 @@ void drawCupboard(float x, float z, float turn);
 void drawOven(float x, float z, float turn);
 
 /* ---------------- DINING ROOM ---------------- */
+const float DINING_TABLE_HEIGHT = 1.0f;   // height of the dining table top (the bag sits on it)
 
 // a big dining table (3.2 x 1.4, 1.0 tall) on 4 legs, with a cloth runner along the middle.
 // (the chairs around it are normal chairs, turned with the 'turn' column)
 void drawDiningTable(float x, float z);
+
+// a rug on the floor (6.0 x 3.6): dark red border, gold line, red middle
+void drawRug(float x, float z);
+
+// a dark leather bag with a round top and a gold handle, standing on the
+// dining table. turn = which way it is turned (0 = long side along X)
+void drawBag(float x, float z, float turn);
 
 // (where each piece stands is decided in the objects[] table in world.cpp)
 
