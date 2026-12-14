@@ -6,6 +6,10 @@
 #include "world.h"
 #include "camera.h"
 #include "office.h"
+// #include "hack_game.h" you call startHackGame(); to start the game
+// extern bool laptopHacked;   // turns true only when the player wins (global variable)
+// after the hack is complete, the user returns directly to the main game
+
 
 extern void printSome(char *str, int x, int y, float r, float g, float b);
 extern void drawSquare(float x, float y, float len, float r, float g, float b);

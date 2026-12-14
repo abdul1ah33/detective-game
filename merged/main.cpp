@@ -31,6 +31,7 @@
 #include "world.h"
 #include "characters.h"
 #include "quests.h"
+#include "hack_game.h"
 
 /* for character and collision testing
 typedef enum {
@@ -186,6 +187,8 @@ void drawSquare(float x, float y, float len, float r, float g, float b) //draw a
 
 static void display()
 {
+    if (hackActive) { hackDisplay(); return; }   // laptop hacking mini-game takes over
+
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     // 1) projection: 7asset el rakam da 7lw
@@ -339,8 +342,10 @@ static void reshape(int w, int h)
     glViewport(0, 0, winW, winH);
 }
 
-static void keyboard(unsigned char key, int, int)
+static void keyboard(unsigned char key, int x, int y)
 {
+    if (hackActive) { hackKeyboard(key, x, y); return; }
+
     switch (key) {
         case 27:  exit(0);                        break;  // Esc : tbh idk why esc is 27
         case '1': cameraSetMode(CAM_PLAYER);      break;
@@ -506,8 +511,10 @@ static void keyboard(unsigned char key, int, int)
     glutPostRedisplay();
 }
 
-static void special(int key, int, int)
+static void special(int key, int x, int y)
 {
+    if (hackActive) { hackSpecial(key, x, y); return; }
+
     switch (key) {
         case GLUT_KEY_LEFT:  cameraRotate(-5.0f); break;
         case GLUT_KEY_RIGHT: cameraRotate(5.0f);  break;
