@@ -44,6 +44,7 @@ extern Character bell;
 extern Character chars[5];
 
 extern Dialogue policeDialogue1;
+extern Dialogue policeDialogue2;
 extern Dialogue butlerDialogue;
 extern Dialogue wifeDialogue;
 extern Dialogue millerDialogue;
