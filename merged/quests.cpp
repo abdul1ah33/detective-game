@@ -215,12 +215,7 @@ void objectInteraction(const char* objectName)
     if(activeQuest >= 1)
     {
         if(safeOpen == true) interactions[2].text = safeTextOpen;
-        if(laptopHacked)
-        {
-            interactions[0].text = computerTextHacked;
-            interactions[0].lineCount = 1;
-            quests[4].currentStep++;
-        }
+
         textTimer = 0.0f;
 
         for(int i = 0; i < 13; i++)
@@ -232,7 +227,7 @@ void objectInteraction(const char* objectName)
 
                 if(!interactions[i].interacted)
                 {
-                    quests[1].currentStep++;
+                    if(activeQuest == 1)quests[1].currentStep++;
                     interactions[i].interacted = true;
                 }
                 break;
@@ -266,21 +261,25 @@ void objectInteraction(const char* objectName)
             glutTimerFunc(1000, Timer, 1);
         }
     }
+
+    if(laptopHacked && interactions[0].text != computerTextHacked)
+    {
+        interactions[0].text = computerTextHacked;
+        interactions[0].lineCount = 1;
+    }
 }
 
 void questLogic(void)
 {
-    if(quests[activeQuest].done) activeQuest++;
-
     if (quests[activeQuest].currentStep >= quests[activeQuest].maxSteps && activeQuest != 3)
     {
         quests[activeQuest].done = true;
 
-        /*if(activeQuest == 0)
+        if(activeQuest == 0)
         {
             activeQuest = 4; //temporarily skipping the object interaction
         }
-        else*/
+        else
             activeQuest++;
     }
 
@@ -353,6 +352,12 @@ void questLogic(void)
         if(safeOpen == true)
         {
             quests[3].done = true;
+            activeQuest++;
         }
+    }
+
+    if (activeQuest == 4 && laptopHacked)
+    {
+        quests[4].currentStep++;
     }
 }

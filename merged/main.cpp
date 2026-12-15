@@ -34,6 +34,7 @@
 #include "hack_game.h"
 #include "safe.h"
 #include "office.h"
+#include "main_menu.h"
 
 /* for character and collision testing
 typedef enum {
@@ -190,6 +191,7 @@ void drawSquare(float x, float y, float len, float r, float g, float b) //draw a
 static void display()
 {
     if (hackActive) { hackDisplay(); return; }   // laptop hacking mini-game takes over
+    if (state == 0) { displayMainMenu(); return; }
 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -528,6 +530,11 @@ static void special(int key, int x, int y)
 
 void mouse(int btn, int mouseState, int x, int y)
 {
+    if(state == 0)
+    {
+        menuMouse(btn, mouseState, x, y);
+        return;
+    }
     if(keypadOpen && !safeOpen)
     {
         mouseKeypad(btn, mouseState, x, y);
@@ -568,6 +575,7 @@ int main(int argc, char *argv[])
     glutSpecialFunc(special);
     glutTimerFunc(10, Timer, 0);
     glutMouseFunc(mouse);
+    glutPassiveMotionFunc(passiveMouse);
 
     initGL();
     glutMainLoop();

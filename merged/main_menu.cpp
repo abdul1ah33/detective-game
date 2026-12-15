@@ -12,8 +12,8 @@ extern printSome(char* str, int x, int y, float r, float g, float b);
 
 void passiveMouse(int x, int y)
 {
-    float logX = 1.0 * x * 100 / phyWidth;
-    float logY = 1.0 * (phyHeight - y) * 100 / phyHeight;
+    float logX = 1.0 * x * 100 / 1000;
+    float logY = 1.0 * (650 - y) * 100 / 650;
 
     if (state == mainMenu
         && logX > 11 && logX < 27
@@ -40,8 +40,8 @@ void menuMouse(int btn, int mouseState, int x, int y)
 {
     if (btn == GLUT_LEFT_BUTTON && mouseState == GLUT_DOWN)
     {
-        float logX = 1.0 * x * 100 / phyWidth;
-        float logY = 1.0 * (phyHeight - y) * 100 / phyHeight;
+        float logX = 1.0 * x * 100 / 1000;
+        float logY = 1.0 * (650 - y) * 100 / 650;
 
         if (state == mainMenu)
         {
@@ -502,6 +502,7 @@ void drawMainMenu(void)
     glLineWidth(2.0f);
 
     /* circles for the wall lighting */
+    drawCircle(72, 25, 150, 40, 0.0f, 0.0f, 0.0f);
     drawCircle(72, 25, 87, 40, 0.18f, 0.13f, 0.05f);
     drawCircle(72, 25, 77, 40, 0.3f, 0.23f, 0.1f);
     drawCircle(72, 25, 65, 40, 0.53f, 0.41f, 0.2f);
@@ -615,28 +616,18 @@ void drawMainMenu(void)
     glEnable(GL_DEPTH_TEST);    /* restore for next frame's 3D */
 }
 
-void init3D(void)
+void displayMainMenu(void)
 {
-    glClearColor(0.55f, 0.75f, 0.95f, 1.0f);
-    glEnable(GL_DEPTH_TEST);
-
+    glPushAttrib(GL_COLOR_BUFFER_BIT | GL_ENABLE_BIT | GL_LINE_BIT | GL_CURRENT_BIT);
+    glDisable(GL_LIGHTING);
+    glDisable(GL_DEPTH_TEST);
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    gluPerspective(60.0, 1.0, 1.0, 100.0);
+    gluOrtho2D(0.0, 700, 0.0, 700);
     glMatrixMode(GL_MODELVIEW);
-}
-
-void display(void)
-{
-    /* 1) pick background color based on state, BEFORE glClear */
-    if (state == mainMenu) {
-        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);   /* black for menu */
-    } else {
-        glClearColor(0.55f, 0.75f, 0.95f, 1.0f); /* sky blue for game */
-    }
-
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glLoadIdentity();
+
+    glClear(GL_COLOR_BUFFER_BIT);
 
     if (state == mainMenu) {
         drawMainMenu();
