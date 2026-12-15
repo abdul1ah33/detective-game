@@ -275,11 +275,11 @@ void questLogic(void)
     {
         quests[activeQuest].done = true;
 
-        if(activeQuest == 0)
+        /*if(activeQuest == 0)
         {
             activeQuest = 4; //temporarily skipping the object interaction
         }
-        else
+        else*/
             activeQuest++;
     }
 
