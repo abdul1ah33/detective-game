@@ -4,6 +4,7 @@
 #include<stdio.h>
 #include<string.h>
 #include "hack_game.h"
+#include "quests.h"
 
 // level 2 of Nour's game, everything static so it doesn't clash with the detective game
 
@@ -85,6 +86,7 @@ static void keyboard(unsigned char key, int x, int y)
     if(status == -1)  //hacked, any key goes back to the house
     {
         hackActive = false;
+        laptopHacked = true;
         glutPostRedisplay();
         return;
     }
@@ -216,6 +218,11 @@ static void display(void)
         char scoreBuffer[50];
         sprintf(scoreBuffer, "Score: %d", totalScore); //concat the score int value onto char *
         PrintSome(scoreBuffer, 2, 95);
+
+        char timerBuffer[50];
+        sprintf(timerBuffer, "Timer: %d", gameTimer); //concat the timer int value onto char *
+        PrintSome(timerBuffer, 90, 95);
+
         PrintSome("Quit: Q", 85, 5);
 
         if(totalScore == 100 || levelOver <= 0)  //when reaching max score, enter the end screen

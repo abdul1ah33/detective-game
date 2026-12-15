@@ -3,6 +3,7 @@
 #include<string.h>
 #include "office.h"
 #include "safe.h"
+#include "quests.h"
 
 char password[21] = "";
 const char* labels[12] = { "1","2","3","4","5","6","7","8","9","C","0","E" };
@@ -35,7 +36,11 @@ void mouseKeypad(int btn, int mouseState, int x, int y)
                     password[0] = '\0';
                     }
                     else if(strcmp(labels[idx], "E") == 0) {
-                        if(strcmp(password, "  4    4    8    7  ") == 0) safeOpen = true;
+                        if(strcmp(password, "  4    4    8    7  ") == 0)
+                        {
+                            safeOpen = true;
+                            keypadOpen = false;
+                        }
                         else
                         {
                             wrong = true;

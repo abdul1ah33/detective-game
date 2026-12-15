@@ -7,8 +7,8 @@
 #include "camera.h"
 #include "office.h"
 #include "safe.h"
-// #include "hack_game.h" you call startHackGame(); to start the game
-// extern bool laptopHacked;   // turns true only when the player wins (global variable)
+#include "hack_game.h" //you call startHackGame(); to start the game
+extern bool laptopHacked;   // turns true only when the player wins (global variable)
 // after the hack is complete, the user returns directly to the main game
 
 
@@ -16,7 +16,7 @@ extern void printSome(char *str, int x, int y, float r, float g, float b);
 extern void drawSquare(float x, float y, float len, float r, float g, float b);
 
 questObjective quests[] = {{"Talk to the Chief of Police", false, 0, 1}, {"Examine the office", false, 0, 5},
-                           {"Question the suspects in the Dining Room", false, 0, 4}, {"Find the PIN to unlock the safe", false, 0, 1},
+                           {"Question the suspects in the Dining Room", false, 0, 4}, {"Find the PIN to unlock the safe", false, 2, 4},
                            {"Hack the computer to find more information", false, 0, 1},
                            {"Tell the Chief of Police who the real murderer is", false, 0, 1}};
 
@@ -25,6 +25,7 @@ const char** activeObjectText = NULL;
 int objectLineCount = 0;
 float textTimer = 0.0f;
 bool keypadOpen = false;
+int gameTimer = 30;
 
 int policeCount = 0;
 int butlerCount = 0;
@@ -35,6 +36,10 @@ int millerCount = 0;
 const char* computerTextLocked[] = {
     "Mr Smith's personal computer. It remains locked after his demise",
     "and would need to get hacked into for a more thorough investigation."
+};
+
+const char* computerTextHacked[] = {
+    "This is temporary text until I actually think of a clue"
 };
 
 const char* bookshelfText[] = {
@@ -82,6 +87,11 @@ const char* breakerText[] = {
     "wasn't planning on letting her walk out of this place tonight."
 };
 
+const char* plantText[] = {
+    "The second thing the detective notices when entering through the front door is the pots of indoor plants.",
+    "He finds himself wondering how many of them there are around this house."
+};
+
 objectInteract interactions[] = {
     { "Computer",      false, computerTextLocked,   2 },
     { "Bookshelf",     false, bookshelfText,        2 },
@@ -91,7 +101,11 @@ objectInteract interactions[] = {
     { "Fridge",        true , fridgeText,           1 },
     { "Oven",          true , ovenText,             1 },
     { "Open box",      true , boxText,              1 },
-    { "Breaker box",   true , breakerText,          3 }
+    { "Breaker box",   true , breakerText,          3 },
+    { "plant1",        false, plantText,            2 },
+    { "plant2",        false, plantText,            2 },
+    { "plant3",        false, plantText,            2 },
+    { "plant4",        false, plantText,            2 }
 };
 
 void Timer(int value) {
@@ -110,6 +124,17 @@ void Timer(int value) {
         }
         glutTimerFunc(10, Timer, 0);
         glutPostRedisplay();
+    }
+
+    if(value == 1)
+    {
+        if(laptopHacked) glutTimerFunc(10, Timer, 0);
+        else
+        {
+            gameTimer--;
+            glutTimerFunc(1000, Timer, 1);
+            glutPostRedisplay();
+        }
     }
 }
 
@@ -132,9 +157,19 @@ void printObjective(void)
     {
         drawSquare(10, 610, 200, 0.0f, 0.0f, 0.0f);
         char progressText[50];
-        sprintf(progressText, "Progress: %d / %d",
-                quests[activeQuest].currentStep,
-                quests[activeQuest].maxSteps);
+
+        if(activeQuest == 3)
+        {
+            sprintf(progressText, "Hints: %d / %d",
+            quests[activeQuest].currentStep,
+            quests[activeQuest].maxSteps);
+        }
+        else
+        {
+            sprintf(progressText, "Progress: %d / %d",
+            quests[activeQuest].currentStep,
+            quests[activeQuest].maxSteps);
+        }
         printSome(progressText, 20, 610, 0.7f, 0.7f, 0.7f);
     }
 }
@@ -180,9 +215,15 @@ void objectInteraction(const char* objectName)
     if(activeQuest >= 1)
     {
         if(safeOpen == true) interactions[2].text = safeTextOpen;
+        if(laptopHacked)
+        {
+            interactions[0].text = computerTextHacked;
+            interactions[0].lineCount = 1;
+            quests[4].currentStep++;
+        }
         textTimer = 0.0f;
 
-        for(int i = 0; i < 9; i++)
+        for(int i = 0; i < 13; i++)
         {
             if(strcmp(objectName, interactions[i].objectName) == 0)
             {
@@ -199,6 +240,16 @@ void objectInteraction(const char* objectName)
         }
     }
 
+    if((strcmp(objectName, "plant1") == 0 || strcmp(objectName, "plant2") == 0 || strcmp(objectName, "plant3") == 0
+           || strcmp(objectName, "plant4") == 0) && !interactions[9].interacted && activeQuest != 0)
+        {
+            quests[3].currentStep++;
+            interactions[9].interacted = true;
+            interactions[10].interacted = true;
+            interactions[11].interacted = true;
+            interactions[12].interacted = true;
+        }
+
     if(activeQuest == 3)
     {
         if(strcmp(objectName, "Safe") == 0)
@@ -206,17 +257,28 @@ void objectInteraction(const char* objectName)
             keypadOpen = true;
         }
     }
+
+    if(activeQuest == 4)
+    {
+        if(strcmp(objectName, "Computer") == 0)
+        {
+            startHackGame();
+            glutTimerFunc(1000, Timer, 1);
+        }
+    }
 }
 
 void questLogic(void)
 {
-    if (quests[activeQuest].currentStep >= quests[activeQuest].maxSteps)
+    if(quests[activeQuest].done) activeQuest++;
+
+    if (quests[activeQuest].currentStep >= quests[activeQuest].maxSteps && activeQuest != 3)
     {
         quests[activeQuest].done = true;
 
-        /*if (activeQuest == 0)
+        /*if(activeQuest == 0)
         {
-            activeQuest = 2; //temporarily skipping the object interaction
+            activeQuest = 4; //temporarily skipping the object interaction
         }
         else*/
             activeQuest++;
@@ -288,6 +350,9 @@ void questLogic(void)
     if(activeQuest == 3)
     {
         if(keypadOpen) drawKeypad();
-        if(safeOpen == true) quests[3].currentStep++;
+        if(safeOpen == true)
+        {
+            quests[3].done = true;
+        }
     }
 }
