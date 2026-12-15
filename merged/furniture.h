@@ -69,6 +69,22 @@ void drawRug(float x, float z);
 // dining table. turn = which way it is turned (0 = long side along X)
 void drawBag(float x, float z, float turn);
 
+/* ---------------- BALCONY ---------------- */
+
+// a soft sofa: base, back, 2 arms, a seat cushion and pillows.
+// halfW = half its width (0.9 = sofa, 0.45 = armchair).
+// turn like the kitchen: 0 = back on the -Z side, front looks +Z
+void drawSofa(float x, float z, float turn, float halfW);
+
+// a low wooden coffee table (0.6 x 1.0, long side along Z) with a mug and a book
+void drawCoffeeTable(float x, float z);
+
+/* ---------------- BACK GARDEN ---------------- */
+
+// flower bushes along the left, right and bottom edges of the back garden
+// (x 0..28, z 12..18), one every 1 m
+void drawGardenBushes();
+
 // (where each piece stands is decided in the objects[] table in world.cpp)
 
 #endif

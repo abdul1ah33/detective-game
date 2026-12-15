@@ -6,6 +6,7 @@
 #include "crime_scene.h"
 #include "storage.h"
 #include "office.h"
+#include "characters.h"
 
 /* ======================================================================
  *  THE OBJECTS TABLE  - the only place where objects get their positions
@@ -125,6 +126,9 @@ static const float typeSize[][2] = {
     {  0.23f,  0.30f },   // FILING_CABINET (0.46 x 0.6)
     {  0.00f,  0.00f },   // BAG           (on the table, the table blocks)
     {  0.00f,  0.00f },   // LAMP          (on the desk, the desk blocks)
+    {  0.90f,  0.40f },   // SOFA          (1.8 x 0.8)
+    {  0.45f,  0.40f },   // ARMCHAIR      (0.9 x 0.8)
+    {  0.30f,  0.50f },   // COFFEE_TABLE  (0.6 x 1.0)
 };
 
 
@@ -168,6 +172,8 @@ void drawWorld()
 {
     for (int i = 0; i < NUM_OBJECTS; i++)
         drawObject(objects[i]);
+
+    drawGardenBushes();   // furniture.cpp
 }
 
 
@@ -190,6 +196,10 @@ bool isBlocked(float x, float z, float radius)
     if (hitsWall(x, z, radius))
         return true;
 
+    // the garden bushes: along the left, right and bottom edges of the garden
+    if (z > 12 && (x < 0.95f + radius || x > 27.05f - radius || z > 17.05f - radius))
+        return true;
+
     // 2) objects from the table above
     for (int i = 0; i < NUM_OBJECTS; i++) {
         const WorldObject &o = objects[i];
@@ -209,6 +219,12 @@ bool isBlocked(float x, float z, float radius)
             z > o.z - halfD - radius && z < o.z + halfD + radius)
             return true;
     }
+
+    // 3) the NPCs: each one is a small square, 0.3 x 0.3
+    for (int i = 0; i < 5; i++)
+    if (fabsf(x - chars[i].x) < 0.15f + radius && fabsf(z - chars[i].z) < 0.15f + radius)
+        return true;
+
     return false;
 }
 

@@ -538,3 +538,44 @@ void drawBag(float x, float z, float turn)
 
     glPopMatrix();
 }
+
+/* ---------------------------------------------------------------------
+ *  FLOWER BUSH: 3 green balls + 6 small flowers on the big one
+ * ------------------------------------------------------------------- */
+
+// 4 flower colours: red, pink, yellow, white
+static const float flowerColors[4][3] = {
+    { 0.85f, 0.10f, 0.12f },
+    { 0.95f, 0.50f, 0.70f },
+    { 0.98f, 0.85f, 0.15f },
+    { 0.97f, 0.97f, 0.95f },
+};
+
+static void drawFlowerBush(float x, float z, int colour)
+{
+    // the bush
+    glColor3f(0.13f, 0.42f, 0.14f);
+    drawSphere(x,         0.30f, z,         0.40f);   // big one in the middle
+    drawSphere(x - 0.22f, 0.22f, z + 0.10f, 0.28f);   // smaller ones on the sides
+    drawSphere(x + 0.22f, 0.24f, z - 0.08f, 0.30f);
+
+    // the flowers: 6 small balls on the big one
+    glColor3fv(flowerColors[colour]);
+    drawSphere(x + 0.35f, 0.50f, z,          0.05f);
+    drawSphere(x + 0.12f, 0.64f, z + 0.20f,  0.05f);
+    drawSphere(x - 0.18f, 0.50f, z + 0.31f,  0.05f);
+    drawSphere(x - 0.24f, 0.64f, z,          0.05f);
+    drawSphere(x - 0.18f, 0.50f, z - 0.31f,  0.05f);
+    drawSphere(x + 0.12f, 0.64f, z - 0.20f,  0.05f);
+}
+
+void drawGardenBushes()
+{
+    for (int i = 0; i < 28; i++)                           // bottom edge
+        drawFlowerBush(0.5f + i, 17.5f, i % 4);
+
+    for (int i = 0; i < 5; i++) {                          // left and right edges
+        drawFlowerBush( 0.5f, 12.5f + i, (i + 1) % 4);     // (the corners are done above)
+        drawFlowerBush(27.5f, 12.5f + i, (i + 2) % 4);
+    }
+}
