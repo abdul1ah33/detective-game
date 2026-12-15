@@ -61,6 +61,13 @@ static const WorldObject objects[] = {
     { CHAIR,         10.2f,  9.25f,  0,                0,   -90 },   // left end
     { CHAIR,         13.8f,  9.25f,  0,                0,    90 },   // right end
 
+    // --- balcony (x 0..3, z 0..12) ---
+    //  sofa against the railing (x = 0), facing the house; the table in front of it,
+    //  the armchair at the end of the table. the side near the house wall stays free
+    { SOFA,          0.45f,  5.5f,   0,                0,    90 },
+    { COFFEE_TABLE,  1.40f,  5.5f,   0,                0 },
+    { ARMCHAIR,      1.40f,  6.9f,   0,                0,   180 },
+
     // --- plants ---
     { PLANT,          4.3f,  0.55f,  "plant1",                "text for plant 1" },   // entrance: left of the front door
     { PLANT,          7.7f,  0.55f,  "plant2",                "text for plant 2" },   // entrance: right of the front door
@@ -165,6 +172,9 @@ static void drawObject(const WorldObject &o)
         case FILING_CABINET: drawFilingCabinet(o.x, o.z, o.turn); break;
         case BAG:           drawBag(o.x, o.z, o.turn);          break;
         case LAMP:          drawDeskLamp(o.x, o.z);             break;
+        case SOFA:          drawSofa(o.x, o.z, o.turn, 0.90f);  break;
+        case ARMCHAIR:      drawSofa(o.x, o.z, o.turn, 0.45f);  break;
+        case COFFEE_TABLE:  drawCoffeeTable(o.x, o.z);          break;
     }
 }
 

@@ -1,4 +1,5 @@
 #include <GL/glut.h>
+#include <cmath>
 #include "furniture.h"
 #include "shapes.h"
 
@@ -578,4 +579,70 @@ void drawGardenBushes()
         drawFlowerBush( 0.5f, 12.5f + i, (i + 1) % 4);     // (the corners are done above)
         drawFlowerBush(27.5f, 12.5f + i, (i + 2) % 4);
     }
+}
+
+/* ---------------------------------------------------------------------
+ *  SOFA / ARMCHAIR  (same function, only the width changes)
+ *
+ *   front view:   +--+-----------------+--+
+ *                 |  | [pillow]  [pil] |  |   <- back + pillows
+ *                 |  |=================|  |   <- seat cushion
+ *                 +--+-----------------+--+   <- arms on the sides
+ *                  ''                   ''    <- short legs
+ * ------------------------------------------------------------------- */
+void drawSofa(float x, float z, float turn, float halfW)
+{
+    float hw = halfW;
+    float d  = 0.4f;     // half depth: 0.8 deep
+
+    glPushMatrix();
+    glTranslatef(x, 0, z);
+    glRotatef(turn, 0, 1, 0);
+
+    glColor3f(0.20f, 0.13f, 0.08f);                                   // legs
+    drawBox(-hw,         0, -d,          -hw + 0.06f, 0.10f, -d + 0.06f);
+    drawBox( hw - 0.06f, 0, -d,           hw,         0.10f, -d + 0.06f);
+    drawBox(-hw,         0,  d - 0.06f,  -hw + 0.06f, 0.10f,  d);
+    drawBox( hw - 0.06f, 0,  d - 0.06f,   hw,         0.10f,  d);
+
+    glColor3f(0.78f, 0.70f, 0.58f);                                   // beige fabric
+    drawBox(-hw, 0.10f, -d,  hw, 0.40f, d);                           // base
+    drawBox(-hw, 0.40f, -d,  hw, 0.85f, -d + 0.18f);                  // back
+    drawBox(-hw,         0.40f, -d,  -hw + 0.15f, 0.62f, d);          // left arm
+    drawBox( hw - 0.15f, 0.40f, -d,   hw,         0.62f, d);          // right arm
+
+    glColor3f(0.88f, 0.82f, 0.70f);                                   // seat cushion, lighter
+    drawBox(-hw + 0.15f, 0.40f, -d + 0.18f,  hw - 0.15f, 0.48f, d);
+
+    glColor3f(0.85f, 0.50f, 0.20f);                                   // orange pillows
+    if (hw > 0.6f) {                                                  // sofa: one on each side
+        drawBox(-hw + 0.17f, 0.48f, -d + 0.18f,  -hw + 0.50f, 0.78f, -d + 0.30f);
+        drawBox( hw - 0.50f, 0.48f, -d + 0.18f,   hw - 0.17f, 0.78f, -d + 0.30f);
+    } else {                                                          // armchair: one in the middle
+        drawBox(-0.15f, 0.48f, -d + 0.18f,  0.15f, 0.76f, -d + 0.30f);
+    }
+
+    glPopMatrix();
+}
+
+/* ---------------------------------------------------------------------
+ *  COFFEE TABLE: top + 4 legs, a white mug and a red book on it
+ * ------------------------------------------------------------------- */
+void drawCoffeeTable(float x, float z)
+{
+    float hw = 0.3f, hd = 0.5f;    // 0.6 x 1.0
+    float h  = 0.45f;              // height
+
+    glColor3f(0.50f, 0.32f, 0.16f);                                   // wood
+    drawBox(x - hw, h - 0.05f, z - hd,  x + hw, h, z + hd);           // top
+    drawBox(x - hw,         0, z - hd,         x - hw + 0.05f, h - 0.05f, z - hd + 0.05f);   // legs
+    drawBox(x + hw - 0.05f, 0, z - hd,         x + hw,         h - 0.05f, z - hd + 0.05f);
+    drawBox(x - hw,         0, z + hd - 0.05f, x - hw + 0.05f, h - 0.05f, z + hd);
+    drawBox(x + hw - 0.05f, 0, z + hd - 0.05f, x + hw,         h - 0.05f, z + hd);
+
+    glColor3f(0.95f, 0.95f, 0.92f);                                   // mug
+    drawCylinder(x + 0.08f, h, z - 0.20f,  0.05f, 0.05f, 0.12f);
+
+    glColor3f(0.60f, 0.15f, 0.12f);                                   // book
+    drawBox(x - 0.15f, h, z + 0.05f,  x + 0.05f, h + 0.03f, z + 0.32f);
 }

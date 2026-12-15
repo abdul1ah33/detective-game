@@ -46,7 +46,10 @@ enum ObjectType {
     RUG,             // on the floor: walk over it
     FILING_CABINET,  // office piece (see office.h): can be turned
     BAG,             // on the dining table: give it a point on the table
-    LAMP             // desk lamp + sculpture, on a desk with the top wall behind it (see office.h)
+    LAMP,            // desk lamp + sculpture, on a desk with the top wall behind it (see office.h)
+    SOFA,            // balcony (see furniture.h): can be turned
+    ARMCHAIR,
+    COFFEE_TABLE
 };
 
 // one row of the objects[] table
