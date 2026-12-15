@@ -67,7 +67,7 @@ Dialogue policeDialogue1 = {policeman,
                             false};
 
 Dialogue policeDialogue2 = {policeman,
-                            "Chief Jones: So, have you figured out who the culprit is?",
+                            {"Chief Jones: So, have you figured out who the culprit is?"},
                             false};
 
 Dialogue policeDialogueRight = {policeman,

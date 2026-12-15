@@ -540,6 +540,7 @@ void mouse(int btn, int mouseState, int x, int y)
         mouseKeypad(btn, mouseState, x, y);
         return;
     }
+    selectCulprit(btn, mouseState, x, y);
 }
 
 /* ---------- OpenGL setup ---------- */

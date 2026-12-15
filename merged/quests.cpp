@@ -26,6 +26,7 @@ int objectLineCount = 0;
 float textTimer = 0.0f;
 bool keypadOpen = false;
 int gameTimer = 30;
+bool culpritChosen = false;
 bool rightAnswer;
 
 int policeCount = 0;
@@ -297,11 +298,13 @@ void selectCulprit(int btn, int mouseState, int x, int y)
         {
             if (logX > 450 && logX < 650 && logY > 150 && logY < 250) {
                 rightAnswer = true;
+                culpritChosen = true;
             }
             else if (logX > 50 && logX < 250 && logY > 350 && logY < 450
                      || logX > 50 && logX < 250 && logY > 150 && logY < 250
                      || logX > 450 && logX < 650 && logY > 350 && logY < 450) {
                 rightAnswer = false;
+                culpritChosen = true;
             }
         }
     }
@@ -313,11 +316,11 @@ void questLogic(void)
     {
         quests[activeQuest].done = true;
 
-        /*if(activeQuest == 0)
+        if(activeQuest == 0)
         {
             activeQuest = 5; //temporarily skipping the object interaction
         }
-        else*/
+        else
             activeQuest++;
     }
 
@@ -401,7 +404,9 @@ void questLogic(void)
 
     if(activeQuest == 5 && status == policeCloseup)
     {
-        glColor3f(0.0f, 0.0f, 0.0f);
+        if(!culpritChosen)
+        {
+            glColor3f(0.0f, 0.0f, 0.0f);
         glBegin(GL_QUADS);
             glVertex2d(10, 38); glVertex2d(680, 38);
             glVertex2d(680, 82); glVertex2d(10, 82);
@@ -463,5 +468,14 @@ void questLogic(void)
         printNames("Mr Miller", 510, 190, 0.0f, 0.0f, 0.0f);
 
         printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
+        }
+
+        else
+        {
+            if(!rightAnswer)
+            {
+
+            }
+        }
     }
 }

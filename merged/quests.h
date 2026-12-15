@@ -35,5 +35,6 @@ void questLogic(void);
 void printObjective(void);
 void printObject(void);
 void objectInteraction(const char* objectName);
+void selectCulprit(int btn, int mouseState, int x, int y);
 
 #endif // QUESTS_H_INCLUDED
