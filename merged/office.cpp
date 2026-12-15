@@ -1,9 +1,11 @@
 #include <GL/glut.h>
+#include <cmath>
 #include "office.h"
 #include "shapes.h"
 
 // change this to see the safe open (true) or closed (false)
 bool safeOpen = false;
+bool lampOn = false;
 
 /* =====================================================================
  *  ONE SHEET OF PAPER lying flat, centre (0, 0), at height y.
@@ -189,4 +191,139 @@ void drawFilingCabinet(float x, float z, float turn)
     }
 
     glPopMatrix();
+}
+
+/* =====================================================================
+ *  THE 8 = two circles, one on top of the other
+ *
+ *        _
+ *       / \    <- top circle
+ *       \_/
+ *       / \    <- bottom circle
+ *       \_/
+ *
+ *  r = radius of one circle. The 8 is 4r tall, (cx, cy) = its middle,
+ *  so the bottom circle's centre is r under it and the top one r over it.
+ * =================================================================== */
+
+// a circle line on the wall (for the shadow), 'width' pixels thick
+static void flatRing(float cx, float cy, float r, float width, float z)
+{
+    glLineWidth(width);
+    glBegin(GL_LINE_LOOP);               // connects the points, and the last one back to the first
+    for (int i = 0; i < 32; i++) {       // 32 points around the circle
+        float a = i * 2 * 3.14159265f / 32;
+        glVertex3f(cx + r * cosf(a), cy + r * sinf(a), z);
+    }
+    glEnd();
+    glLineWidth(1.0f);                   // back to normal for everything else
+}
+
+// the 8 flat on the wall
+static void flatEight(float cx, float cy, float r, float width, float z)
+{
+    flatRing(cx, cy - r, r, width, z);   // bottom circle
+    flatRing(cx, cy + r, r, width, z);   // top circle
+}
+
+// a ring of small balls standing up (for the sculpture), like the bracelet
+static void beadRing(float cx, float cy, float z, float r, float bead)
+{
+    for (int i = 0; i < 12; i++) {
+        float a = i * 2 * 3.14159265f / 12;
+        drawSphere(cx + r * cosf(a), cy + r * sinf(a), z, bead);
+    }
+}
+
+/* ---------------------------------------------------------------------
+ *  THE LIGHT + SHADOW on the wall
+ *
+ *  No real shadows here: when the lamp is on we just paint a soft yellow
+ *  circle on the wall (see-through, with blending) and a dark digit inside it.
+ *  Lighting is off for this, so the colours show exactly as they are.
+ * ------------------------------------------------------------------- */
+static void drawLampLight(float cx, float cy, float r, float wallZ)
+{
+    glDisable(GL_LIGHTING);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);   // use the alpha = see-through
+
+    // the light: bright in the middle, fading out at the edge
+    glBegin(GL_TRIANGLE_FAN);
+    glColor4f(1.0f, 0.85f, 0.50f, 0.70f);
+    glVertex3f(cx, cy, wallZ + 0.003f);              // middle
+    glColor4f(1.0f, 0.85f, 0.50f, 0.0f);
+    for (int i = 0; i <= 32; i++) {
+        float a = i * 2 * 3.14159265f / 32;
+        glVertex3f(cx + 0.60f * cosf(a), cy + 0.48f * sinf(a), wallZ + 0.003f);   // a wide oval
+    }
+    glEnd();
+
+    // the shadow: a dark 8
+    glColor4f(0.05f, 0.04f, 0.03f, 0.75f);
+    flatEight(cx, cy, r, 8.0f, wallZ + 0.006f);   // lines 8 pixels thick
+
+    glDisable(GL_BLEND);
+    glEnable(GL_LIGHTING);
+}
+
+/* ---------------------------------------------------------------------
+ *  DESK LAMP (side view, the wall is on the left)
+ *
+ *            ___
+ *   wall   <(o__|      <- green shade, bulb inside
+ *    |          |      <- brass stem
+ *    |  ||:      |
+ *    |  ||:    ===     <- base
+ *    |  sculpture
+ * ------------------------------------------------------------------- */
+void drawDeskLamp(float x, float z)
+{
+    float y = 0.76f;    // desk top (same as DESK_HEIGHT)
+
+    // base, stem, and an arm going toward the wall
+    glColor3f(0.75f, 0.60f, 0.20f);
+    drawCylinder(x, y, z,  0.09f, 0.08f, 0.02f);
+    drawBox(x - 0.012f, y + 0.02f, z - 0.012f,  x + 0.012f, y + 0.36f, z + 0.012f);
+    drawBox(x - 0.012f, y + 0.34f, z - 0.16f,   x + 0.012f, y + 0.36f, z + 0.012f);
+
+    // the shade: a cone lying down, its wide end toward the wall
+    glPushMatrix();
+    glTranslatef(x, y + 0.33f, z - 0.16f);
+    glRotatef(-70, 1, 0, 0);           // the cone grows up (+Y), this points it at the wall and a bit up
+    glColor3f(0.08f, 0.35f, 0.18f);
+    drawCylinder(0, 0, 0,  0.03f, 0.08f, 0.12f);
+
+    // the bulb, at the open end: glowing when on
+    if (lampOn) {
+        glDisable(GL_LIGHTING);
+        glColor3f(1.0f, 0.95f, 0.70f);
+        drawSphere(0, 0.13f, 0, 0.045f);
+        glEnable(GL_LIGHTING);
+    } else {
+        glColor3f(0.75f, 0.75f, 0.70f);
+        drawSphere(0, 0.13f, 0, 0.045f);
+    }
+    glPopMatrix();
+
+    // the sculpture: two small rings of bronze balls on a post, one on top
+    // of the other, between the lamp and the wall
+    float sz   = z - 0.55f;        // its depth
+    float r    = 0.03f;            // radius of one ring
+    float midY = y + 0.44f;        // where the two rings touch (high, in the light)
+    glColor3f(0.25f, 0.15f, 0.08f);
+    drawBox(x - 0.06f, y, sz - 0.06f,  x + 0.06f, y + 0.03f, sz + 0.06f);   // stand
+    glColor3f(0.40f, 0.27f, 0.12f);
+    drawBox(x - 0.005f, y + 0.03f, sz - 0.005f,  x + 0.005f, midY - 2 * r, sz + 0.005f);   // stem
+    glColor3f(0.55f, 0.38f, 0.18f);
+    beadRing(x, midY - r, sz, r, 0.008f);   // bottom ring
+    beadRing(x, midY + r, sz, r, 0.008f);   // top ring
+
+    // the shadow on the top wall (z = 0.1): an 8 at height 1.47, circles 0.15 big
+    float wallZ   = 0.1f;
+    float shadowY = 1.47f;
+    float shadowR = 0.15f;
+
+    if (lampOn)
+        drawLampLight(x, shadowY, shadowR, wallZ);
 }

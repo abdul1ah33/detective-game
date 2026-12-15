@@ -26,7 +26,7 @@
 enum ObjectType {
     DESK,
     CHAIR,
-    COMPUTER,        // stands on a desk: give it the SAME x, z as the desk
+    COMPUTER,        // stands on a desk: give it a point on the desk, can be turned
     BOOKSHELF,       // its back must touch a wall on its -Z side
     PLANT,
     CHALK_OUTLINE,
@@ -45,7 +45,8 @@ enum ObjectType {
     DINING_TABLE,
     RUG,             // on the floor: walk over it
     FILING_CABINET,  // office piece (see office.h): can be turned
-    BAG              // on the dining table: give it a point on the table
+    BAG,             // on the dining table: give it a point on the table
+    LAMP             // desk lamp + sculpture, on a desk with the top wall behind it (see office.h)
 };
 
 // one row of the objects[] table
