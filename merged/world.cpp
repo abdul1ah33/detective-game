@@ -29,7 +29,7 @@ static const WorldObject objects[] = {
     //  monitor on the left end, turned 45 degrees toward the chair (180 - 45)
     { COMPUTER,      14.85f, 1.5f,   "Computer",       "The computer is still on.",   135 },
     //  lamp on the right end, its shadow lands on the top wall behind the chair
-    //{ LAMP,          16.35f, 1.75f,  "Desk lamp",      "A brass desk lamp." },
+    { LAMP,          16.35f, 1.75f,  "Desk lamp",      "A brass desk lamp." },
     { BOOKSHELF,     18.2f,  0.29f,  "Bookshelf",      "Rows of old books." },
     //  the safe: right of the broken window, back against the top wall.
     //  the window frame ends at x = 12.76 -> safe from 12.8 to 13.4, centre x = 13.1
@@ -160,6 +160,7 @@ static void drawObject(const WorldObject &o)
         case RUG:           drawRug(o.x, o.z);                  break;
         case FILING_CABINET: drawFilingCabinet(o.x, o.z, o.turn); break;
         case BAG:           drawBag(o.x, o.z, o.turn);          break;
+        case LAMP:          drawDeskLamp(o.x, o.z);             break;
     }
 }
 

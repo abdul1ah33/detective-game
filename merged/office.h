@@ -23,6 +23,14 @@ extern bool safeOpen;
 // (a stack of papers, a notebook, and a tied folder on a shelf)
 void drawSafe(float x, float z, float turn);
 
+// the desk lamp: true = on (E near it switches it)
+extern bool lampOn;
+
+// a brass desk lamp on a desk at (x, z), pointing at the top wall (-Z),
+// with a weird bronze sculpture in front of it.
+// when lampOn, its light + the sculpture's shadow (an 8, the 4th safe number) show on the top wall.
+void drawDeskLamp(float x, float z);
+
 // a tall grey metal filing cabinet with 4 drawers (handle + label on each)
 void drawFilingCabinet(float x, float z, float turn);
 
