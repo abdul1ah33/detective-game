@@ -5,34 +5,64 @@
 
 // 7ases an raga3t at3alem drawing projection tany lol
 /* ---------------------------------------------------------------------
- *  DESK
+ *  DESK  (a big manager desk: thick top on two drawer blocks)
  *
- *   side view:                    top view:
- *    ________________              +--------------+
- *   |________________|  <- top     |o            o|  o = legs
- *    |              |              |              |
- *    |              |  <- legs     |o            o|
- *                                  +--------------+
+ *   top view (turn 0, you sit on the +Z side):
+ *    +--------------------------+
+ *    |######|   panel    |######|   <- panel at the back
+ *    |######|            |######|
+ *    |######|  [ pad ]   |######|   ### = drawer blocks
+ *    +--------------------------+
+ *            (you sit here)
  * ------------------------------------------------------------------- */
-void drawDesk(float x, float z)
+void drawDesk(float x, float z, float turn)
 {
-    float halfW = 0.8f;    // desk is 1.6 m wide  (along X)
-    float halfD = 0.4f;    // desk is 0.8 m deep  (along Z)
-    float top   = 0.04f;   // thickness of the desk top
-    float leg   = 0.06f;   // legs are 6 cm x 6 cm
+    float halfW = 1.2f;    // 2.4 m wide  (along X)
+    float halfD = 0.55f;   // 1.1 m deep  (along Z)
+    float top   = 0.05f;   // thick top
+    float ped   = 0.45f;   // width of a drawer block
+    float under = DESK_HEIGHT - top;
 
-    glColor3f(0.40f, 0.24f, 0.12f);   // wood
+    glPushMatrix();
+    glTranslatef(x, 0, z);
+    glRotatef(turn, 0, 1, 0);
 
-    // the top: a flat box whose upper surface is at DESK_HEIGHT
-    drawBox(x - halfW, DESK_HEIGHT - top, z - halfD,
-            x + halfW, DESK_HEIGHT,       z + halfD);
+    // the top
+    glColor3f(0.40f, 0.24f, 0.12f);
+    drawBox(-halfW, under, -halfD,  halfW, DESK_HEIGHT, halfD);
 
-    // 4 legs, one in each corner, from the floor up to the top
-    float legTop = DESK_HEIGHT - top;
-    drawBox(x - halfW,       0, z - halfD,         x - halfW + leg, legTop, z - halfD + leg);  // back left
-    drawBox(x + halfW - leg, 0, z - halfD,         x + halfW,       legTop, z - halfD + leg);  // back right
-    drawBox(x - halfW,       0, z + halfD - leg,   x - halfW + leg, legTop, z + halfD);        // front left
-    drawBox(x + halfW - leg, 0, z + halfD - leg,   x + halfW,       legTop, z + halfD);        // front right
+    // 2 drawer blocks, a bit inside the top's edge
+    glColor3f(0.32f, 0.18f, 0.08f);
+    drawBox(-halfW + 0.03f, 0, -halfD + 0.03f,  -halfW + 0.03f + ped, under, halfD - 0.03f);
+    drawBox( halfW - 0.03f - ped, 0, -halfD + 0.03f,  halfW - 0.03f, under, halfD - 0.03f);
+
+    // the back panel between them
+    drawBox(-halfW + 0.03f + ped, 0.25f, -halfD + 0.03f,  halfW - 0.03f - ped, under, -halfD + 0.06f);
+
+    // 3 drawers on each block, on your side (+Z)
+    float dh = under / 3;
+    for (int side = -1; side <= 1; side += 2) {
+        float cx = side * (halfW - 0.03f - ped / 2);    // middle of this block
+        for (int i = 0; i < 3; i++) {
+            float y0 = i * dh;
+            glColor3f(0.40f, 0.24f, 0.12f);             // drawer front
+            drawBox(cx - ped / 2 + 0.03f, y0 + 0.03f, halfD - 0.03f,
+                    cx + ped / 2 - 0.03f, y0 + dh - 0.03f, halfD - 0.02f);
+            glColor3f(0.80f, 0.65f, 0.25f);             // brass handle
+            drawBox(cx - 0.06f, y0 + dh - 0.09f, halfD - 0.02f,
+                    cx + 0.06f, y0 + dh - 0.07f, halfD + 0.005f);
+        }
+    }
+
+    // green leather pad where you write
+    glColor3f(0.08f, 0.25f, 0.15f);
+    drawBox(-0.45f, DESK_HEIGHT, 0.05f,  0.45f, DESK_HEIGHT + 0.005f, 0.45f);
+
+    // PC tower on the floor, next to the right drawer block
+    glColor3f(0.12f, 0.12f, 0.12f);
+    drawBox(halfW - 0.05f - ped - 0.22f, 0, -0.15f,  halfW - 0.05f - ped, 0.45f, 0.35f);
+
+    glPopMatrix();
 }
 
 /* ---------------------------------------------------------------------
@@ -86,31 +116,33 @@ void drawChair(float x, float z)
  *       ======       <- stand base
  *   [ keyboard ]
  * ------------------------------------------------------------------- */
-void drawComputer(float x, float z)
+void drawComputer(float x, float z, float turn)
 {
     float y  = DESK_HEIGHT;   // everything on the desk starts at the desk top
-    float mz = z - 0.15f;     // monitor stands near the back of the desk
+    float mz = -0.15f;        // monitor stands behind the keyboard
+
+    glPushMatrix();
+    glTranslatef(x, 0, z);
+    glRotatef(turn, 0, 1, 0);   // turn the whole thing (monitor + keyboard)
 
     // stand: a flat base and a thin neck
     glColor3f(0.15f, 0.15f, 0.15f);
-    drawBox(x - 0.10f, y,         mz - 0.08f,   x + 0.10f, y + 0.02f, mz + 0.08f);  // base
-    drawBox(x - 0.03f, y + 0.02f, mz - 0.02f,   x + 0.03f, y + 0.14f, mz + 0.02f);  // neck
+    drawBox(-0.10f, y,         mz - 0.08f,   0.10f, y + 0.02f, mz + 0.08f);  // base
+    drawBox(-0.03f, y + 0.02f, mz - 0.02f,   0.03f, y + 0.14f, mz + 0.02f);  // neck
 
     // monitor frame
     glColor3f(0.10f, 0.10f, 0.10f);
-    drawBox(x - 0.28f, y + 0.12f, mz - 0.02f,   x + 0.28f, y + 0.48f, mz + 0.02f);
+    drawBox(-0.28f, y + 0.12f, mz - 0.02f,   0.28f, y + 0.48f, mz + 0.02f);
 
-    // screen: slightly smaller than the frame and sticking out 5 mm in
+    // screen: slightly smaller than the frame and sticking out 5 mm
     glColor3f(0.20f, 0.35f, 0.60f);
-    drawBox(x - 0.25f, y + 0.15f, mz + 0.02f,   x + 0.25f, y + 0.45f, mz + 0.025f);
+    drawBox(-0.25f, y + 0.15f, mz + 0.02f,   0.25f, y + 0.45f, mz + 0.025f);
 
-    // keyboard: a flat box in front of the monitor
+    // keyboard in front of the monitor
     glColor3f(0.20f, 0.20f, 0.20f);
-    drawBox(x - 0.22f, y, z + 0.10f,   x + 0.22f, y + 0.02f, z + 0.25f);
+    drawBox(-0.22f, y, 0.10f,   0.22f, y + 0.02f, 0.25f);
 
-    // PC case: right on the ground
-    glColor3f(0.12f, 0.12f, 0.12f);
-    drawBox(x + 0.45f, 0, z - 0.25f,   x + 0.65f, 0.45f, z + 0.20f);
+    glPopMatrix();
 }
 
 

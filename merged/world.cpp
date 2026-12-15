@@ -22,9 +22,14 @@ static const WorldObject objects[] = {
     //  type           x       z       name              text (when the player examines it)
 
     // --- office ---
-    { DESK,          15.5f,  1.2f,   0,                0 },
-    { COMPUTER,      15.5f,  1.2f,   "Computer",       "The computer is still on." },
-    { CHAIR,         15.5f,  2.05f,  0,                0 },
+    //  the desk: x 14.3..16.7, z 1.1..2.2. turned 180 so the boss sits on the top side
+    { DESK,          15.5f,  1.65f,  0,                0,   180 },
+    //  chair between the desk and the top wall, facing the room
+    { CHAIR,         15.5f,  0.7f,   0,                0,   180 },
+    //  monitor on the left end, turned 45 degrees toward the chair (180 - 45)
+    { COMPUTER,      14.85f, 1.5f,   "Computer",       "The computer is still on.",   135 },
+    //  lamp on the right end, its shadow lands on the top wall behind the chair
+    //{ LAMP,          16.35f, 1.75f,  "Desk lamp",      "A brass desk lamp." },
     { BOOKSHELF,     18.2f,  0.29f,  "Bookshelf",      "Rows of old books." },
     //  the safe: right of the broken window, back against the top wall.
     //  the window frame ends at x = 12.76 -> safe from 12.8 to 13.4, centre x = 13.1
@@ -97,7 +102,7 @@ static const int NUM_OBJECTS = sizeof(objects) / sizeof(objects[0]);
  * -------------------------------------------------------------------- */
 static const float typeSize[][2] = {
     //  halfW   halfD
-    {  0.80f,  0.40f },   // DESK          (1.6 x 0.8)
+    {  1.20f,  0.55f },   // DESK          (2.4 x 1.1)
     {  0.23f,  0.23f },   // CHAIR         (0.45 x 0.45)
     {  0.00f,  0.00f },   // COMPUTER      (it is on the desk, the desk blocks)
     {  1.00f,  0.18f },   // BOOKSHELF     (2.0 x 0.36)
@@ -119,6 +124,7 @@ static const float typeSize[][2] = {
     {  0.00f,  0.00f },   // RUG           (on the floor, walk over it)
     {  0.23f,  0.30f },   // FILING_CABINET (0.46 x 0.6)
     {  0.00f,  0.00f },   // BAG           (on the table, the table blocks)
+    {  0.00f,  0.00f },   // LAMP          (on the desk, the desk blocks)
 };
 
 
@@ -126,7 +132,7 @@ static const float typeSize[][2] = {
 static void drawObject(const WorldObject &o)
 {
     switch (o.type) {
-        case DESK:          drawDesk(o.x, o.z);         break;
+        case DESK:          drawDesk(o.x, o.z, o.turn);     break;
         case CHAIR:                                     // turned with the 'turn' column:
             glPushMatrix();                             // move to the chair's place, turn there,
             glTranslatef(o.x, 0, o.z);                  // then draw it at (0, 0)
@@ -134,7 +140,7 @@ static void drawObject(const WorldObject &o)
             drawChair(0, 0);
             glPopMatrix();
             break;
-        case COMPUTER:      drawComputer(o.x, o.z);     break;
+        case COMPUTER:      drawComputer(o.x, o.z, o.turn); break;
         case BOOKSHELF:     drawBookshelf(o.x, o.z);    break;
         case PLANT:         drawPlant(o.x, o.z);        break;
         case CHALK_OUTLINE: drawChalkOutline(o.x, o.z); break;

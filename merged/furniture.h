@@ -16,15 +16,16 @@
 
 const float DESK_HEIGHT = 0.76f;   // height of the desk top surface (metres)
 
-// a desk: a flat top on 4 legs
-void drawDesk(float x, float z);
+// a big manager desk (2.4 x 1.1): thick top, 2 drawer blocks, PC tower under it.
+// turn 0 = you sit on its +Z side, 180 = you sit on its -Z side
+void drawDesk(float x, float z, float turn);
 
 // a simple chair: a seat on 4 legs with a backrest
 void drawChair(float x, float z);
 
-// a computer: monitor + stand + keyboard on the desk, PC tower under it.
-// (x, z) = the centre of the desk it stands on.
-void drawComputer(float x, float z);
+// a computer: monitor + stand + keyboard, standing on a desk at (x, z).
+// turn 0 = screen looks +Z (the tower is part of the desk now)
+void drawComputer(float x, float z, float turn);
 
 // a bookshelf full of books, standing with its back against a wall
 // that is on its -Z side (so the books face +Z, into the room)
