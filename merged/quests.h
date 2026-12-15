@@ -21,6 +21,7 @@ extern objectInteract interactions[];
 extern const char** activeObjectText;
 extern int objectLineCount;
 extern float textTimer;
+extern bool keypadOpen;
 
 extern int policeCount;
 extern int butlerCount;

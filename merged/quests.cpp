@@ -6,6 +6,7 @@
 #include "world.h"
 #include "camera.h"
 #include "office.h"
+#include "safe.h"
 // #include "hack_game.h" you call startHackGame(); to start the game
 // extern bool laptopHacked;   // turns true only when the player wins (global variable)
 // after the hack is complete, the user returns directly to the main game
@@ -23,6 +24,7 @@ int activeQuest = 0;
 const char** activeObjectText = NULL;
 int objectLineCount = 0;
 float textTimer = 0.0f;
+bool keypadOpen = false;
 
 int policeCount = 0;
 int butlerCount = 0;
@@ -196,6 +198,14 @@ void objectInteraction(const char* objectName)
             }
         }
     }
+
+    if(activeQuest == 3)
+    {
+        if(strcmp(objectName, "Safe") == 0)
+        {
+            keypadOpen = true;
+        }
+    }
 }
 
 void questLogic(void)
@@ -277,6 +287,7 @@ void questLogic(void)
 
     if(activeQuest == 3)
     {
+        if(keypadOpen) drawKeypad();
         if(safeOpen == true) quests[3].currentStep++;
     }
 }

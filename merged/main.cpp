@@ -32,6 +32,8 @@
 #include "characters.h"
 #include "quests.h"
 #include "hack_game.h"
+#include "safe.h"
+#include "office.h"
 
 /* for character and collision testing
 typedef enum {
@@ -524,6 +526,15 @@ static void special(int key, int x, int y)
     glutPostRedisplay();
 }
 
+void mouse(int btn, int mouseState, int x, int y)
+{
+    if(keypadOpen && !safeOpen)
+    {
+        mouseKeypad(btn, mouseState, x, y);
+        return;
+    }
+}
+
 /* ---------- OpenGL setup ---------- */
 
 static void initGL()
@@ -556,6 +567,7 @@ int main(int argc, char *argv[])
     glutKeyboardFunc(keyboard);
     glutSpecialFunc(special);
     glutTimerFunc(10, Timer, 0);
+    glutMouseFunc(mouse);
 
     initGL();
     glutMainLoop();

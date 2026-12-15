@@ -3,7 +3,7 @@
 #include "shapes.h"
 
 // change this to see the safe open (true) or closed (false)
-bool safeOpen = true;
+bool safeOpen = false;
 
 /* =====================================================================
  *  ONE SHEET OF PAPER lying flat, centre (0, 0), at height y.
