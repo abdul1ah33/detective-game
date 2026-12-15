@@ -32,7 +32,9 @@
 #include "characters.h"
 #include "quests.h"
 #include "hack_game.h"
+#include "safe.h"
 #include "office.h"
+#include "main_menu.h"
 
 /* for character and collision testing
 typedef enum {
@@ -128,12 +130,12 @@ static void drawHelp()
     glDisable(GL_DEPTH_TEST);
     glColor3f(1, 1, 0.6f);
     const char *title = "PLAYER VIEW";
-    // if (cameraGetMode() == CAM_ORBIT)  title = "ORBIT VIEW";
-    // if (cameraGetMode() == CAM_PLAN)   title = "PLAN VIEW (top-down)";
-    // if (cameraGetMode() == CAM_OFFICE) title = "OFFICE VIEW (close-up)";
+    if (cameraGetMode() == CAM_ORBIT)  title = "ORBIT VIEW";
+    if (cameraGetMode() == CAM_PLAN)   title = "PLAN VIEW (top-down)";
+    if (cameraGetMode() == CAM_OFFICE) title = "OFFICE VIEW (close-up)";
     drawText(10, 20, title);
     glColor3f(0.9f, 0.9f, 0.9f);
-    // drawText(10, 40, "1 = player   2 = orbit   3 = plan   4 = office   WASD = move   arrows = rotate/tilt   +/- = zoom   Esc = quit");
+    drawText(10, 40, "1 = player   2 = orbit   3 = plan   4 = office   WASD = move   arrows = rotate/tilt   +/- = zoom   Esc = quit");
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_LIGHTING);
 
@@ -189,6 +191,7 @@ void drawSquare(float x, float y, float len, float r, float g, float b) //draw a
 static void display()
 {
     if (hackActive) { hackDisplay(); return; }   // laptop hacking mini-game takes over
+    if (state == 0) { displayMainMenu(); return; }
 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -349,14 +352,13 @@ static void keyboard(unsigned char key, int x, int y)
 
     switch (key) {
         case 27:  exit(0);                        break;  // Esc : tbh idk why esc is 27
-        // (only the player camera now)
-        // case '1': cameraSetMode(CAM_PLAYER);      break;
-        // case '2': cameraSetMode(CAM_ORBIT);       break;
-        // case '3': cameraSetMode(CAM_PLAN);        break;
-        // case '4': cameraSetMode(CAM_OFFICE);      break;
-        // case '+':
-        // case '=': cameraZoom(-1.0f);              break;
-        // case '-': cameraZoom(1.0f);               break;
+        case '1': cameraSetMode(CAM_PLAYER);      break;
+        case '2': cameraSetMode(CAM_ORBIT);       break;
+        case '3': cameraSetMode(CAM_PLAN);        break;
+        case '4': cameraSetMode(CAM_OFFICE);      break;
+        case '+':
+        case '=': cameraZoom(-1.0f);              break;
+        case '-': cameraZoom(1.0f);               break;
     }
 
     if (cameraGetMode() == CAM_PLAYER) {
@@ -501,8 +503,7 @@ static void keyboard(unsigned char key, int x, int y)
             }
         }
         else if(status != 0 && key == 'e') status = defaultCam;
-    }
-    /* else {
+    } else {
         // W A S D: move the camera (orbit / plan / office views)
         switch (key) {
             case 'w': case 'W': cameraMove( 1, 0);    break;  // forward
@@ -510,7 +511,7 @@ static void keyboard(unsigned char key, int x, int y)
             case 'a': case 'A': cameraMove(0, -1);    break;  // left
             case 'd': case 'D': cameraMove(0,  1);    break;  // right
         }
-    } */
+    }
     glutPostRedisplay();
 }
 
@@ -518,14 +519,27 @@ static void special(int key, int x, int y)
 {
     if (hackActive) { hackSpecial(key, x, y); return; }
 
-    // arrows: rotate / tilt the orbit + office cameras (not used anymore)
-    // switch (key) {
-    //     case GLUT_KEY_LEFT:  cameraRotate(-5.0f); break;
-    //     case GLUT_KEY_RIGHT: cameraRotate(5.0f);  break;
-    //     case GLUT_KEY_UP:    cameraTilt(1.0f);    break;
-    //     case GLUT_KEY_DOWN:  cameraTilt(-1.0f);   break;
-    // }
+    switch (key) {
+        case GLUT_KEY_LEFT:  cameraRotate(-5.0f); break;
+        case GLUT_KEY_RIGHT: cameraRotate(5.0f);  break;
+        case GLUT_KEY_UP:    cameraTilt(1.0f);    break;
+        case GLUT_KEY_DOWN:  cameraTilt(-1.0f);   break;
+    }
     glutPostRedisplay();
+}
+
+void mouse(int btn, int mouseState, int x, int y)
+{
+    if(state == 0)
+    {
+        menuMouse(btn, mouseState, x, y);
+        return;
+    }
+    if(keypadOpen && !safeOpen)
+    {
+        mouseKeypad(btn, mouseState, x, y);
+        return;
+    }
 }
 
 /* ---------- OpenGL setup ---------- */
@@ -560,6 +574,8 @@ int main(int argc, char *argv[])
     glutKeyboardFunc(keyboard);
     glutSpecialFunc(special);
     glutTimerFunc(10, Timer, 0);
+    glutMouseFunc(mouse);
+    glutPassiveMotionFunc(passiveMouse);
 
     initGL();
     glutMainLoop();

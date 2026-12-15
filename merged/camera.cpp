@@ -7,7 +7,6 @@
 static CameraMode mode = CAM_PLAYER;   // the game opens in the player camera
 cameraMode status = defaultCam;        // close-up state (see camera.h)
 
-/* --- orbit / plan / office cameras: not used anymore ---
 static float angle    = 0.0f;   // degrees around the house (0 = standing south, looking north)
 static float height   = 14.0f;  // how high the camera is
 static float distance = 18.0f;  // how far from the centre of the house
@@ -18,11 +17,11 @@ static float centerX = HOUSE_WIDTH / 2;
 static float centerZ = HOUSE_DEPTH / 2;
 
 // the office view has its own settings, so switching views does not mix them up
-static float officeAngle    = 0.0f;   // 0 = standing in front of the desk, looking at the boss chair
+static float officeAngle    = 0.0f;   // 0 = standing behind the chair, looking at the desk
 static float officeHeight   = 1.7f;   // eye height of a person
 static float officeDistance = 3.1f;   // how far from the desk
 static float officeX = 15.5f;         // the point the office view looks at:
-static float officeZ = 1.65f;         // it starts at the desk (see world.cpp)
+static float officeZ = 1.2f;          // it starts at the desk (see furniture.cpp)
 
 // keeps a value between min and max
 static float clampValue(float v, float min, float max)
@@ -31,13 +30,11 @@ static float clampValue(float v, float min, float max)
     if (v > max) return max;
     return v;
 }
---- end of orbit / plan / office --- */
 
 // getter w setter for cameraModes (Player, Orbit, Plan, Office)
 void cameraSetMode(CameraMode m) { mode = m; }
 CameraMode cameraGetMode()       { return mode; }
 
-/* --- orbit / plan / office cameras: not used anymore ---
 void cameraRotate(float degrees)
 {
     if (mode == CAM_OFFICE) {
@@ -102,7 +99,6 @@ void cameraMove(float forward, float right)
     officeX = clampValue(officeX, 10.5f, 20.5f);   // office: x 10 -> 21
     officeZ = clampValue(officeZ, 0.5f, 4.0f);     //         z 0 -> 4.5
 }
---- end of orbit / plan / office --- */
 
 void cameraApply()
 {
@@ -126,7 +122,6 @@ void cameraApply()
         return;
     }
 
-    /* --- orbit / plan / office cameras: not used anymore ---
     // the point we look at (moved with W A S D)
     float cx = centerX;
     float cz = centerZ;
@@ -134,7 +129,7 @@ void cameraApply()
     if (mode == CAM_OFFICE) {
         // Close view of the office desk: the same circle idea as the orbit
         // view, but around the desk instead of the whole house.
-        // It starts at the desk (x = 15.5, z = 1.65) and W A S D move it.
+        // It starts at the desk (x = 15.5, z = 1.2) and W A S D move it.
         float dx = officeX, dz = officeZ;
         float rad = officeAngle * 3.14159265f / 180.0f;
         float ex = dx + officeDistance * sinf(rad);
@@ -170,5 +165,4 @@ void cameraApply()
                   cx, 0.0f,  cz,     // target
                   0,  1,     0);     // up direction = +Y
     }
-    --- end of orbit / plan / office --- */
 }
