@@ -36,8 +36,7 @@ static void circle(float cx, float cy, float r)
 static void centerText(float y, const char *s, void *font)
 {
     int w = glutBitmapLength(font, (const unsigned char *)s);   // width in pixels
-    float units = w * 700.0f / glutGet(GLUT_WINDOW_WIDTH);      // pixels -> our 700 units
-    glRasterPos2f(350 - units / 2, y);
+    glRasterPos2f(350 - w / 2, y);
     for (; *s; s++)
         glutBitmapCharacter(font, *s);
 }
