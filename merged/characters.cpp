@@ -66,6 +66,37 @@ Dialogue policeDialogue1 = {policeman,
                             "Then you can question the suspects. They are all waiting for you in the dining room."},
                             false};
 
+Dialogue policeDialogue2 = {policeman,
+                            "Chief Jones: So, have you figured out who the culprit is?",
+                            false};
+
+Dialogue policeDialogueRight = {policeman,
+                                {"Detective: It was Mr Miller.", "Detective: Mr Smith suspected that one of his co-workers was involved in the embezzlement of funds.",
+                                "Detective: So, he invited them to try and pinpoint which of them it was, and Mr Miller got worried that he was caught.",
+                                "Detective: He found a way to discreetly bribe a servant to cut off the power,",
+                                "Detective: secretly poisoning her to make sure she never gets the chance to rat him out.",
+                                "Detective: He admitted to having already known about the frequent electricity issues, so he knew no one would suspect a thing.",
+                                "Detective: Then he took advantage of Mr Smith being all alone in his office retrieving the documents that incriminate him.",
+                                "Detective: He snuck in behind him under the cover of darkness, chocking Mr Smith with his hands, knowing he wouldn't leave fingerprints.",
+                                "Detective: Mr Smith fought back, digging his nails into Mr Miller's wrists, but he ultimately lost.",
+                                "Detective: The grip on his throat didn't give him the chance to make a loud enough sound to call for help.",
+                                "Detective: The lights came back on before Mr Miller could figure out how to unlock the safe.",
+                                "Detective: In a panic, he found the nearest heavy thing to him - a kettle left by the Butler earlier in the day -",
+                                "Detective: and broke the window in the hopes this would divert the investigation, making us believe the culprit escaped.",
+                                "Detective: Then he noticed Mrs Smith's pearl bracelet, which her husband usually carried around,",
+                                "Detective: having fallen out of his pocket during the struggle.", "Detective: So, he ripped it, just in case.",
+                                "Detective: He had hoped that, if we didn't fall for the window trick,",
+                                "Detective: then this bracelet would make us believe that it was left by Mrs Smith in her hurry to escape.",
+                                "Detective: He circled back through the balcony before the Butler entered found out that the office was the source of the noise.",
+                                "Chief Jones: Hmmm...Sounds reasonable. We will apprehend him now.", "Chief Jones: Thank you for your help, Detective."},
+                                false};
+
+Dialogue policeDialogueWrong = {policeman,
+                                {"Chief Jones: Hmmm...Are you sure about this?",
+                                "Chief Jones: Maybe you should go over the suspects' statements and the objects around the crime scene once more.",
+                                "Chief Jones: We don't want to arrest someone innocent, after all."},
+                                false};
+
 Dialogue butlerDialogue = {butler,
                           {"Butler Albert: Hello, I am the Smiths' butler, Albert.", "Detective: Where were you around the time the crime took place?",
                           "Butler Albert: As you may already know, our two guests were invited for dinner.",

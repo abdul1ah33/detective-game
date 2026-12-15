@@ -26,6 +26,7 @@ int objectLineCount = 0;
 float textTimer = 0.0f;
 bool keypadOpen = false;
 int gameTimer = 30;
+bool rightAnswer;
 
 int policeCount = 0;
 int butlerCount = 0;
@@ -49,7 +50,8 @@ const char* bookshelfText[] = {
 
 const char* safeTextLocked[] = {
     "Mr Smith's locked safe, requiring a four-digit number to unlock.",
-    "Perhaps the passkey is made up of numbers that were very important to him?"
+    "Perhaps the passkey is made up of numbers that were very important to him?",
+    "The detective should pay attention to any numbers found around the house."
 };
 
 const char* safeTextOpen[] = {
@@ -95,7 +97,7 @@ const char* plantText[] = {
 objectInteract interactions[] = {
     { "Computer",      false, computerTextLocked,   2 },
     { "Bookshelf",     false, bookshelfText,        2 },
-    { "Safe",          false, safeTextLocked,       2 },   //safe starts locked
+    { "Safe",          false, safeTextLocked,       3 },   //safe starts locked
     { "Chalk outline", false, chalkText,            3 },
     { "Broken window", false, windowText,           3 },
     { "Fridge",        true , fridgeText,           1 },
@@ -138,6 +140,14 @@ void Timer(int value) {
     }
 }
 
+void printNames(char *str, int x, int y, float r, float g, float b)
+{
+    glColor3f(r, g, b);
+    glRasterPos2d(x, y);
+    for(int i=0; i<strlen(str); i++)
+        glutBitmapCharacter(GLUT_BITMAP_TIMES_ROMAN_24, str[i]);
+}
+
 void printObjective(void)
 {
     /*if all quests are done, go to the end screen
@@ -176,7 +186,9 @@ void printObjective(void)
 
 void printObject(void)
 {
-    if (activeObjectText == NULL || objectLineCount == 0) return;
+    if(status == defaultCam)
+    {
+        if (activeObjectText == NULL || objectLineCount == 0) return;
 
     // find the widest line using actual glyph widths
     int maxW = 0;
@@ -208,13 +220,18 @@ void printObject(void)
         int textY = boxY + boxH - 18 - (i * 20);
         printSome((char*)activeObjectText[i], textX, textY, 1.0f, 1.0f, 1.0f);
     }
+    }
 }
 
 void objectInteraction(const char* objectName)
 {
     if(activeQuest >= 1)
     {
-        if(safeOpen == true) interactions[2].text = safeTextOpen;
+        if(safeOpen == true)
+        {
+            interactions[2].text = safeTextOpen;
+            interactions[2].lineCount = 2;
+        }
 
         textTimer = 0.0f;
 
@@ -227,7 +244,7 @@ void objectInteraction(const char* objectName)
 
                 if(!interactions[i].interacted)
                 {
-                    if(activeQuest == 1)quests[1].currentStep++;
+                    if(activeQuest == 1 && i < 9)quests[1].currentStep++;
                     interactions[i].interacted = true;
                 }
                 break;
@@ -269,6 +286,27 @@ void objectInteraction(const char* objectName)
     }
 }
 
+void selectCulprit(int btn, int mouseState, int x, int y)
+{
+    if (btn == GLUT_LEFT_BUTTON && mouseState == GLUT_DOWN)
+    {
+        float logX = 1.0 * x * 100 / 1000;
+        float logY = 1.0 * (650 - y) * 100 / 650;
+
+        if (activeQuest == 5 && status == policeCloseup)
+        {
+            if (logX > 450 && logX < 650 && logY > 150 && logY < 250) {
+                rightAnswer = true;
+            }
+            else if (logX > 50 && logX < 250 && logY > 350 && logY < 450
+                     || logX > 50 && logX < 250 && logY > 150 && logY < 250
+                     || logX > 450 && logX < 650 && logY > 350 && logY < 450) {
+                rightAnswer = false;
+            }
+        }
+    }
+}
+
 void questLogic(void)
 {
     if (quests[activeQuest].currentStep >= quests[activeQuest].maxSteps && activeQuest != 3)
@@ -277,7 +315,7 @@ void questLogic(void)
 
         /*if(activeQuest == 0)
         {
-            activeQuest = 4; //temporarily skipping the object interaction
+            activeQuest = 5; //temporarily skipping the object interaction
         }
         else*/
             activeQuest++;
@@ -359,5 +397,71 @@ void questLogic(void)
     if (activeQuest == 4 && laptopHacked)
     {
         quests[4].currentStep++;
+    }
+
+    if(activeQuest == 5 && status == policeCloseup)
+    {
+        glColor3f(0.0f, 0.0f, 0.0f);
+        glBegin(GL_QUADS);
+            glVertex2d(10, 38); glVertex2d(680, 38);
+            glVertex2d(680, 82); glVertex2d(10, 82);
+        glEnd();
+        printSome(policeDialogue2.lines[0], 25, 60, 1.0f, 1.0f, 1.0f);
+        drawSquare(220, 22.5, 290, 0.0f, 0.0f, 0.0f);
+
+        glColor3f(0.59f, 0.45f, 0.22f);
+        glBegin(GL_QUADS);
+            glVertex2d(50, 350);
+            glVertex2d(250, 350);
+            glVertex2d(250, 450);
+            glVertex2d(50, 450);
+        glEnd();
+
+        glBegin(GL_QUADS);
+            glVertex2d(50, 150);
+            glVertex2d(250, 150);
+            glVertex2d(250, 250);
+            glVertex2d(50, 250);
+        glEnd();
+
+        glBegin(GL_QUADS);
+            glVertex2d(450, 150);
+            glVertex2d(650, 150);
+            glVertex2d(650, 250);
+            glVertex2d(450, 250);
+        glEnd();
+
+        glBegin(GL_QUADS);
+            glVertex2d(450, 350);
+            glVertex2d(650, 350);
+            glVertex2d(650, 450);
+            glVertex2d(450, 450);
+        glEnd();
+
+        glLineWidth(7.0f);
+        glColor3f(0.79f, 0.65f, 0.42f);
+
+        glBegin(GL_LINE_STRIP);
+            glVertex2d(50, 350); glVertex2d(50, 450); glVertex2d(250, 450);
+        glEnd();
+
+        glBegin(GL_LINE_STRIP);
+            glVertex2d(50, 150); glVertex2d(50, 250); glVertex2d(250, 250);
+        glEnd();
+
+        glBegin(GL_LINE_STRIP);
+            glVertex2d(450, 350); glVertex2d(450, 450); glVertex2d(650, 450);
+        glEnd();
+
+        glBegin(GL_LINE_STRIP);
+            glVertex2d(450, 150); glVertex2d(450, 250); glVertex2d(650, 250);
+        glEnd();
+
+        printNames("Butler Albert", 100, 390, 0.0f, 0.0f, 0.0f);
+        printNames("Mrs Smith", 505, 390, 0.0f, 0.0f, 0.0f);
+        printNames("Ms Bell", 120, 190, 0.0f, 0.0f, 0.0f);
+        printNames("Mr Miller", 510, 190, 0.0f, 0.0f, 0.0f);
+
+        printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
     }
 }
