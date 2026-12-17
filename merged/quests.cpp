@@ -7,6 +7,7 @@
 #include "camera.h"
 #include "office.h"
 #include "safe.h"
+#include "end_screen.h"
 #include "hack_game.h" //you call startHackGame(); to start the game
 extern bool laptopHacked;   // turns true only when the player wins (global variable)
 // after the hack is complete, the user returns directly to the main game
@@ -474,7 +475,19 @@ void questLogic(void)
         {
             if(!rightAnswer)
             {
-
+                glColor3f(0.0f, 0.0f, 0.0f);
+                glBegin(GL_QUADS);
+                    glVertex2d(10, 38); glVertex2d(680, 38);
+                    glVertex2d(680, 82); glVertex2d(10, 82);
+                glEnd();
+                printSome(policeDialogueWrong.lines[0], 25, 60, 1.0f, 1.0f, 1.0f);
+                drawSquare(220, 22.5, 290, 0.0f, 0.0f, 0.0f);
+                culpritChosen = false;
+                status = defaultCam;
+            }
+            else
+            {
+                drawEndScreen();
             }
         }
     }

@@ -45,6 +45,8 @@ extern Character chars[5];
 
 extern Dialogue policeDialogue1;
 extern Dialogue policeDialogue2;
+extern Dialogue policeDialogueRight;
+extern Dialogue policeDialogueWrong;
 extern Dialogue butlerDialogue;
 extern Dialogue wifeDialogue;
 extern Dialogue millerDialogue;
