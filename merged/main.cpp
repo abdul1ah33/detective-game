@@ -35,6 +35,7 @@
 #include "safe.h"
 #include "office.h"
 #include "main_menu.h"
+#include "end_screen.h"
 
 /* for character and collision testing
 typedef enum {
@@ -192,6 +193,7 @@ static void display()
 {
     if (hackActive) { hackDisplay(); return; }   // laptop hacking mini-game takes over
     if (state == 0) { displayMainMenu(); return; }
+    if (state == endScreen) { drawEndScreen(); glutSwapBuffers(); return; }
 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -368,16 +370,41 @@ static void keyboard(unsigned char key, int x, int y)
         if(key == 32)
         {
             switch(status){
-            case 1: if(policeCount >= 12)
-            {
-                status = defaultCam;
-                policeDialogue1.heard = true;
-                quests[0].currentStep = 1;
-                policeCount = 0;
-                glutPostRedisplay();
-                return;
-            }
-            policeCount++;
+            case 1:
+
+                if(activeQuest == 0) {
+                if(policeCount >= 12)
+                {
+                    status = defaultCam;
+                    policeDialogue1.heard = true;
+                    quests[0].currentStep = 1;
+                    policeCount = 0;
+                    glutPostRedisplay();
+                    return;
+                }
+                policeCount++; }
+
+                if(activeQuest == 5 && !rightAnswer) {
+                if(policeCountWrong >= 2)
+                {
+                    status = defaultCam;
+                    policeCountWrong = 0;
+                    culpritChosen = false;
+                    glutPostRedisplay();
+                }
+                policeCountWrong++; }
+
+                if(activeQuest == 5 && rightAnswer) {
+                if(policeCountRight >= 20)
+                {
+                    status = defaultCam;
+                    policeCountRight = 0;
+                    culpritChosen = true;
+                    state = endScreen;
+                    glutPostRedisplay();
+                }
+                policeCountRight++; }
+
             glutPostRedisplay(); break;
 
             case 2:
@@ -471,6 +498,7 @@ static void keyboard(unsigned char key, int x, int y)
                 case 'd': case 'D': nextX += step; nextYaw =  90.0f; moving = true; break;
                 case 'e': case 'E':
                     const WorldObject* obj = findNearby(player.x, player.z);
+                    if(keypadOpen) { keypadOpen = false; break; }
                     if (obj != NULL && obj->name != NULL) objectInteraction(obj->name);
                     if (fabsf(player.x - policeman.x) <= 1.5f
                         && fabsf(player.z - policeman.z) <= 1.5f) {
@@ -494,7 +522,7 @@ static void keyboard(unsigned char key, int x, int y)
                             }
                 break;
             }
-            if (moving && !isBlocked(nextX, nextZ, 0.25f)
+            if (moving && !keypadOpen && !isBlocked(nextX, nextZ, 0.25f)
                                      && nextX > 0 && nextX < 28
                                      && nextZ > 0 && nextZ < 18) {
                 player.x = nextX;

@@ -87,15 +87,15 @@ Dialogue policeDialogueRight = {policeman,
                                 "Detective: having fallen out of his pocket during the struggle.", "Detective: So, he ripped it, just in case.",
                                 "Detective: He had hoped that, if we didn't fall for the window trick,",
                                 "Detective: then this bracelet would make us believe that it was left by Mrs Smith in her hurry to escape.",
-                                "Detective: He circled back through the balcony before the Butler entered found out that the office was the source of the noise.",
+                                "Detective: He circled back through the balcony before the Butler found out that the office was the source of the noise.",
                                 "Chief Jones: Hmmm...Sounds reasonable. We will apprehend him now.", "Chief Jones: Thank you for your help, Detective."},
-                                false};
+                                false}; //21 lines of dialogue
 
 Dialogue policeDialogueWrong = {policeman,
                                 {"Chief Jones: Hmmm...Are you sure about this?",
                                 "Chief Jones: Maybe you should go over the suspects' statements and the objects around the crime scene once more.",
                                 "Chief Jones: We don't want to arrest someone innocent, after all."},
-                                false};
+                                false}; //3 lines of dialogue
 
 Dialogue butlerDialogue = {butler,
                           {"Butler Albert: Hello, I am the Smiths' butler, Albert.", "Detective: Where were you around the time the crime took place?",

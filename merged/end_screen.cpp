@@ -1,5 +1,6 @@
 #include <GL/glut.h>
 #include <math.h>
+#include<stdio.h>
 #include "end_screen.h"
 
 

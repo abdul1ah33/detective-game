@@ -1,6 +1,7 @@
 #include<GL/glut.h>
 #include<math.h>
 #include "main_menu.h"
+#include "end_screen.h"
 
 gameState state = mainMenu;
 bool hover1 = false;
@@ -642,7 +643,7 @@ void displayMainMenu(void)
         glPopMatrix();
     }
     else if (state == endScreen) {
-        /* end screen drawing */
+        drawEndScreen();
     }
 
     glutSwapBuffers();

@@ -23,8 +23,12 @@ extern int objectLineCount;
 extern float textTimer;
 extern bool keypadOpen;
 extern int gameTimer;
+extern bool culpritChosen;
+extern bool rightAnswer;
 
 extern int policeCount;
+extern int policeCountRight;
+extern int policeCountWrong;
 extern int butlerCount;
 extern int wifeCount;
 extern int bellCount;

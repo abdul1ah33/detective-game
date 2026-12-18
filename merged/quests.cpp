@@ -7,6 +7,7 @@
 #include "camera.h"
 #include "office.h"
 #include "safe.h"
+#include "main_menu.h"
 #include "end_screen.h"
 #include "hack_game.h" //you call startHackGame(); to start the game
 extern bool laptopHacked;   // turns true only when the player wins (global variable)
@@ -31,6 +32,8 @@ bool culpritChosen = false;
 bool rightAnswer;
 
 int policeCount = 0;
+int policeCountRight = 0;
+int policeCountWrong = 0;
 int butlerCount = 0;
 int wifeCount = 0;
 int bellCount = 0;
@@ -96,6 +99,10 @@ const char* plantText[] = {
     "He finds himself wondering how many of them there are around this house."
 };
 
+const char* lampText[] = {
+    ""
+};
+
 objectInteract interactions[] = {
     { "Computer",      false, computerTextLocked,   2 },
     { "Bookshelf",     false, bookshelfText,        2 },
@@ -109,7 +116,8 @@ objectInteract interactions[] = {
     { "plant1",        false, plantText,            2 },
     { "plant2",        false, plantText,            2 },
     { "plant3",        false, plantText,            2 },
-    { "plant4",        false, plantText,            2 }
+    { "plant4",        false, plantText,            2 },
+    { "Desk lamp",     false, lampText,             1 }
 };
 
 void Timer(int value) {
@@ -264,6 +272,12 @@ void objectInteraction(const char* objectName)
             interactions[12].interacted = true;
         }
 
+    if(strcmp(objectName, "Desk lamp") == 0 && !interactions[13].interacted && activeQuest != 0)
+       {
+           quests[3].currentStep++;
+           interactions[13].interacted = true;
+       }
+
     if(activeQuest == 3)
     {
         if(strcmp(objectName, "Safe") == 0)
@@ -292,8 +306,8 @@ void selectCulprit(int btn, int mouseState, int x, int y)
 {
     if (btn == GLUT_LEFT_BUTTON && mouseState == GLUT_DOWN)
     {
-        float logX = 1.0 * x * 100 / 1000;
-        float logY = 1.0 * (650 - y) * 100 / 650;
+        float logX = 1.0 * x * 700 / 1000;
+        float logY = 1.0 * (650 - y) * 700 / 650;
 
         if (activeQuest == 5 && status == policeCloseup)
         {
@@ -306,6 +320,7 @@ void selectCulprit(int btn, int mouseState, int x, int y)
                      || logX > 450 && logX < 650 && logY > 350 && logY < 450) {
                 rightAnswer = false;
                 culpritChosen = true;
+                policeCountWrong = 0;
             }
         }
     }
@@ -317,11 +332,11 @@ void questLogic(void)
     {
         quests[activeQuest].done = true;
 
-        /*if(activeQuest == 0)
+        if(activeQuest == 0)
         {
-            activeQuest = 5; //temporarily skipping the object interaction
+            activeQuest = 3; //temporarily skipping the object interaction
         }
-        else*/
+        else
             activeQuest++;
     }
 
@@ -480,14 +495,20 @@ void questLogic(void)
                     glVertex2d(10, 38); glVertex2d(680, 38);
                     glVertex2d(680, 82); glVertex2d(10, 82);
                 glEnd();
-                printSome(policeDialogueWrong.lines[0], 25, 60, 1.0f, 1.0f, 1.0f);
+                printSome(policeDialogueWrong.lines[policeCountWrong], 25, 60, 1.0f, 1.0f, 1.0f);
                 drawSquare(220, 22.5, 290, 0.0f, 0.0f, 0.0f);
-                culpritChosen = false;
-                status = defaultCam;
+                printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
             }
             else
             {
-                drawEndScreen();
+                glColor3f(0.0f, 0.0f, 0.0f);
+                glBegin(GL_QUADS);
+                    glVertex2d(10, 38); glVertex2d(680, 38);
+                    glVertex2d(680, 82); glVertex2d(10, 82);
+                glEnd();
+                printSome(policeDialogueRight.lines[policeCountRight], 25, 60, 1.0f, 1.0f, 1.0f);
+                drawSquare(220, 22.5, 290, 0.0f, 0.0f, 0.0f);
+                printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
             }
         }
     }
