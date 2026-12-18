@@ -97,7 +97,7 @@ static const WorldObject objects[] = {
     { BOX_PILE,      22.0f,  2.6f,   0,                0 },   // left wall
     { OPEN_BOX,      24.0f,  1.0f,   "Open box",       "An empty cardboard box." },
     { BREAKER,       26.8f,  0.1f,   "Breaker box",    "The main electricity switch of the house." },  // on the top wall
-    { SCREWDRIVER,   23.98f, 1.02f,  "Screwdriver",    "A screwdriver inside the open box.",   35 },  // inside the open box
+    { SCREWDRIVER,   23.98f, 1.02f,  0,    0,   35 },  // inside the open box
 };
 static const int NUM_OBJECTS = sizeof(objects) / sizeof(objects[0]);
 
