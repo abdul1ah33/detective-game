@@ -92,7 +92,7 @@ static void keyboard(unsigned char key, int x, int y)
     }
 
     if(key == 'q') hackActive = false;    //the quit button (back to the house, not exit)
-    if((key == 10 || key == 13) && status <= 0) status = currentLevel;   //apparently enter returns 2 values??, changes status from start window to level
+    if((key == 10 || key == 13) && status == -2) status = currentLevel;   //apparently enter returns 2 values??, changes status from start window to level
 
     bool moved = true;
     if(key == 'w' && centerY+sqWid+AlphaY <= 100 && status > 0)
@@ -246,6 +246,8 @@ static void display(void)
 
 // to check whether the player is still in the "press enter screen", so later, we don't start time until the player press enter
 bool hackOnIntro() { return status == -2; }
+
+void hackTimeUp() { status = -50; }   //show the game over screen
 
 /* ---------- what the detective game calls ---------- */
 

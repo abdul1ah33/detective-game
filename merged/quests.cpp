@@ -162,7 +162,7 @@ void Timer(int value) {
 
         if(gameTimer <= 0)                //time is up, close the mini game
         {
-            hackActive = false;
+            hackTimeUp();
             timerRunning = false;
         }
         else glutTimerFunc(1000, Timer, 1);

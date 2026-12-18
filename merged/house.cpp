@@ -230,7 +230,7 @@ bool hitsWall(float x, float z, float radius)
     }
 
     // balcony railing: left edge (x = 0) and the top/bottom edges (z = 0, z = 12)
-    if (x < 3.0f) {
+    if (x < 3.0f && z <= 12.0f) {
         if (x - radius < 0.05f)                       return true;
         if (z - radius < 0.05f || z + radius > 11.95f) return true;
     }
