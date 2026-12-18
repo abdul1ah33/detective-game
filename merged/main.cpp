@@ -502,9 +502,9 @@ static void keyboard(unsigned char key, int x, int y)
                     if(keypadOpen) { keypadOpen = false; break; }
                     if (obj != NULL && obj->name != NULL)
                     {
-                        objectInteraction(obj->name);
                         if(lampOn && (strcmp(obj->name, "Desk lamp") == 0)) { lampOn = false; break; }
                         if(!lampOn && (strcmp(obj->name, "Desk lamp") == 0)) { lampOn = true; break; }
+                        objectInteraction(obj->name);
                     }
                     if (fabsf(player.x - policeman.x) <= 1.5f
                         && fabsf(player.z - policeman.z) <= 1.5f) {

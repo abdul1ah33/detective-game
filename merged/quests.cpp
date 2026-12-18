@@ -53,7 +53,7 @@ const char* computerTextLocked[] = {
 const char* computerTextHacked[] = {
     "The Detective briefly browses through any recently opened files and applications before finding something useful:",
     "Mr Smith has a security camera installed in his office.",
-    "The feed barely shows the businessman enter his office before it dies with the lack of electricity.",
+    "The feed barely shows the victim enter his office before it dies with the lack of electricity.",
     "And it seems like it took time for the camera to start up even after the backup generators started.",
     "As, by the time the feed restarts, the crime scene looks exactly as the police had found it.",
     "The detective replays the footage a few times before noticing something right as the camera turns on:",
@@ -115,21 +115,40 @@ const char* lampText[] = {
     ""
 };
 
+const char* knifeText[] = {
+    "A very suspicious-looking, blood-covered knife. But let's not forget that the servant had died of poisoning",
+    "and the businessman of a lack of oxygen. Neither of them had any stab wounds. Then why is this knife here, you might be asking?",
+    "Well, it seems the kitchen staff weren't very thorough when cleaning up after the dinner, ",
+    "as police reports show this is animal blood. Whoever checked the kitchen must have done so in the dark.",
+    "Otherwise, how else would they have not noticed this very obvious hygiene hazard?"
+};
+
+const char* cabinetText[] = {
+    "A regular filing cabinet. Flipping through the things inside show long and boring work reports."
+};
+
+const char* bagText[] = {
+    "Just a leather bag that Mr Smith had left here before entering his office. Nothing remarkable in it, just some pens and paper."
+};
+
 objectInteract interactions[] = {
-    { "Computer",      false, computerTextLocked,   2 },
-    { "Bookshelf",     false, bookshelfText,        2 },
-    { "Safe",          false, safeTextLocked,       3 },   //safe starts locked
-    { "Chalk outline", false, chalkText,            3 },
-    { "Broken window", false, windowText,           3 },
-    { "Fridge",        true , fridgeText,           1 },
-    { "Oven",          true , ovenText,             1 },
-    { "Open box",      true , boxText,              1 },
-    { "Breaker box",   true , breakerText,          3 },
-    { "plant1",        false, plantText,            2 },
-    { "plant2",        false, plantText,            2 },
-    { "plant3",        false, plantText,            2 },
-    { "plant4",        false, plantText,            2 },
-    { "Desk lamp",     false, lampText,             1 }
+    { "Computer",       false, computerTextLocked,   2 },
+    { "Bookshelf",      false, bookshelfText,        2 },
+    { "Safe",           false, safeTextLocked,       3 },   //safe starts locked
+    { "Chalk outline",  false, chalkText,            3 },
+    { "Broken window",  false, windowText,           3 },
+    { "Fridge",         true,  fridgeText,           1 },
+    { "Oven",           true,  ovenText,             1 },
+    { "Open box",       true,  boxText,              1 },
+    { "Breaker box",    true,  breakerText,          3 },
+    { "plant1",         false, plantText,            2 },
+    { "plant2",         false, plantText,            2 },
+    { "plant3",         false, plantText,            2 },
+    { "plant4",         false, plantText,            2 },
+    { "Desk lamp",      false, lampText,             1 },
+    { "Knife",          true,  knifeText,            5 },
+    { "Filing cabinet", true,  cabinetText,          1 },
+    { "Bag",            true,  bagText,              1 }
 };
 
 void Timer(int value) {
@@ -187,16 +206,19 @@ void printObjective(void)
 
     } */
 
+    drawSquare(10, 685, 200, 0.0f, 0.0f, 0.0f);
+    printSome("CURRENT OBJECTIVE:", 20, 685, 1.0f, 0.9f, 0.2f);
+
     //draw a background box for the objective
-    drawSquare(10, 630, 200, 0.0f, 0.0f, 0.0f);
+    drawSquare(10, 665, 200, 0.0f, 0.0f, 0.0f);
 
     //print the active quest description
-    printSome((char*)quests[activeQuest].description, 20, 630, 1.0f, 1.0f, 1.0f);
+    printSome((char*)quests[activeQuest].description, 20, 665, 1.0f, 1.0f, 1.0f);
 
     //if the quest has multiple steps, print the progress
     if (quests[activeQuest].maxSteps > 1)
     {
-        drawSquare(10, 610, 200, 0.0f, 0.0f, 0.0f);
+        drawSquare(10, 645, 200, 0.0f, 0.0f, 0.0f);
         char progressText[50];
 
         if(activeQuest == 3)
@@ -211,7 +233,7 @@ void printObjective(void)
             quests[activeQuest].currentStep,
             quests[activeQuest].maxSteps);
         }
-        printSome(progressText, 20, 610, 0.7f, 0.7f, 0.7f);
+        printSome(progressText, 20, 645, 0.7f, 0.7f, 0.7f);
     }
 }
 
@@ -272,7 +294,8 @@ void objectInteraction(const char* objectName)
 
         textTimer = 0.0f;
 
-        for(int i = 0; i < 13; i++)
+        int numInteractions = sizeof(interactions) / sizeof(interactions[0]);
+        for(int i = 0; i < numInteractions; i++)
         {
             if(strcmp(objectName, interactions[i].objectName) == 0)
             {
@@ -357,11 +380,11 @@ void questLogic(void)
     {
         quests[activeQuest].done = true;
 
-        if(activeQuest == 0)
+        /*if(activeQuest == 0)
         {
             activeQuest = 4; //temporarily skipping the object interaction
         }
-        else
+        else*/
             activeQuest++;
     }
 
