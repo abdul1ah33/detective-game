@@ -14,23 +14,27 @@ extern bool laptopHacked;   // turns true only when the player wins (global vari
 // after the hack is complete, the user returns directly to the main game
 
 
+/* functions I'm calling from main.cpp */
 extern void printSome(char *str, int x, int y, float r, float g, float b);
 extern void drawSquare(float x, float y, float len, float r, float g, float b);
 
+/* quests[n] = {quest objective text, completed or not, current step, maximum steps}
+    (this last part is for quests that have multiple parts, like investigating the office or collecting clues for the safe)*/
 questObjective quests[] = {{"Talk to the Chief of Police", false, 0, 1}, {"Examine the office", false, 0, 5},
                            {"Question the suspects in the Dining Room", false, 0, 4}, {"Find the PIN to unlock the safe", false, 2, 4},
                            {"Hack the computer to find more information", false, 0, 1},
                            {"Tell the Chief of Police who the real murderer is", false, 0, 1}};
 
-int activeQuest = 0;
-const char** activeObjectText = NULL;
-int objectLineCount = 0;
-float textTimer = 0.0f;
+int activeQuest = 0;    //the i for looping over quests[]
+const char** activeObjectText = NULL;   //to temporarily house the text to be printed onto the screen when interacting with an object
+int objectLineCount = 0;    //same thing but for how many line of text there are
+float textTimer = 0.0f;     //for the text timer, as the vallue will be set according to how many lines there are
 bool keypadOpen = false;
-int gameTimer = 30;
-bool culpritChosen = false;
+int gameTimer = 30;     //maximum timer for the mini game
+bool culpritChosen = false;     //this and the following ones are to help me track the last objective
 bool rightAnswer;
 
+/* counters for each character's dialogue */
 int policeCount = 0;
 int policeCountRight = 0;
 int policeCountWrong = 0;
@@ -39,6 +43,7 @@ int wifeCount = 0;
 int bellCount = 0;
 int millerCount = 0;
 
+/* the text that shows up on screen when interacting with an object */
 const char* computerTextLocked[] = {
     "Mr Smith's personal computer. It remains locked after his demise",
     "and would need to get hacked into for a more thorough investigation."
@@ -46,10 +51,12 @@ const char* computerTextLocked[] = {
 
 const char* computerTextHacked[] = {
     "The Detective briefly browses through any recently opened files and applications before finding something useful:",
-    "Mr Smith has a security camera installed in his office. The feed barely shows the businessman enter his office before it dies with the lack of electricity.",
-    "And it seems like it took time for the camera to start up even after the backup generators started, as by the time the feed restarts,",
-    "the crime scene looks exactly as the police had found it. The detective replays the footage a few times before noticing something right as the camera",
-    "turns on: a very brief flash of gray at the door leading between the office and the entrance."
+    "Mr Smith has a security camera installed in his office.",
+    "The feed barely shows the businessman enter his office before it dies with the lack of electricity.",
+    "And it seems like it took time for the camera to start up even after the backup generators started.",
+    "As, by the time the feed restarts, the crime scene looks exactly as the police had found it.",
+    "The detective replays the footage a few times before noticing something right as the camera turns on:",
+    "A very brief flash of gray at the door leading between the office and the entrance."
 };
 
 const char* bookshelfText[] = {
@@ -130,7 +137,7 @@ void Timer(int value) {
         if (activeObjectText != NULL) {
         textTimer += 0.01f;
 
-        float duration = 1.0f * objectLineCount + 2.0f;
+        float duration = 1.5f * objectLineCount + 2.0f;
 
         if (textTimer >= duration) {
             activeObjectText = NULL;
@@ -142,7 +149,7 @@ void Timer(int value) {
         glutPostRedisplay();
     }
 
-    if(value == 1)
+    if(value == 1) //timer for mini game
     {
         if(laptopHacked) glutTimerFunc(10, Timer, 0);
         else
@@ -247,6 +254,12 @@ void objectInteraction(const char* objectName)
             interactions[2].lineCount = 2;
         }
 
+        if(laptopHacked && interactions[0].text != computerTextHacked)
+        {
+            interactions[0].text = computerTextHacked;
+            interactions[0].lineCount = 7;
+        }
+
         textTimer = 0.0f;
 
         for(int i = 0; i < 13; i++)
@@ -298,12 +311,6 @@ void objectInteraction(const char* objectName)
             glutTimerFunc(1000, Timer, 1);
         }
     }
-
-    if(laptopHacked && interactions[0].text != computerTextHacked)
-    {
-        interactions[0].text = computerTextHacked;
-        interactions[0].lineCount = 5;
-    }
 }
 
 void selectCulprit(int btn, int mouseState, int x, int y)
@@ -338,7 +345,7 @@ void questLogic(void)
 
         if(activeQuest == 0)
         {
-            activeQuest = 3; //temporarily skipping the object interaction
+            activeQuest = 4; //temporarily skipping the object interaction
         }
         else
             activeQuest++;
