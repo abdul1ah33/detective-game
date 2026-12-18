@@ -232,7 +232,7 @@ static void display()
     // 4) the world
     drawHouse();
     drawWorld();          // furniture, plants, crime scene (see world.cpp)
-    drawRoomLabels();
+    //drawRoomLabels();
 
     // the characters
     if(status == 0) drawCharacter(&player);   // hide the player in a close-up

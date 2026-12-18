@@ -182,6 +182,7 @@ void drawHouse()
 
 // el function di chatgpt cuz bgd ana bakrah el strings fl C w zehe2t w
 // w msh mohtam bl strings, da eh el shalal da!!
+/*
 void drawRoomLabels()
 {
     glDisable(GL_LIGHTING);
@@ -196,7 +197,7 @@ void drawRoomLabels()
     }
     glEnable(GL_LIGHTING);
 }
-
+*/
 
 /* ---------------------------------------------------------------------
  *  COLLISION WITH WALLS  (used by isBlocked() in world.cpp)
