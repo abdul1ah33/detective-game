@@ -244,6 +244,9 @@ static void display(void)
     glFlush();
 }
 
+// to check whether the player is still in the "press enter screen", so later, we don't start time until the player press enter
+bool hackOnIntro() { return status == -2; }
+
 /* ---------- what the detective game calls ---------- */
 
 void startHackGame()
@@ -253,6 +256,7 @@ void startHackGame()
     AlphaX = 0;
     AlphaY = 0;
     levelOver = 5;
+    gameTimer = 30;
     for(int i = 0; i < 5; i++) isAliveS[i] = true;
     hackActive = true;
     glutPostRedisplay();

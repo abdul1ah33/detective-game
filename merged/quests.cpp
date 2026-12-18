@@ -31,6 +31,7 @@ int objectLineCount = 0;    //same thing but for how many line of text there are
 float textTimer = 0.0f;     //for the text timer, as the vallue will be set according to how many lines there are
 bool keypadOpen = false;
 int gameTimer = 30;     //maximum timer for the mini game
+bool timerRunning = false;   //so only one countdown runs at a time
 bool culpritChosen = false;     //this and the following ones are to help me track the last objective
 bool rightAnswer;
 
@@ -151,13 +152,22 @@ void Timer(int value) {
 
     if(value == 1) //timer for mini game
     {
-        if(laptopHacked) glutTimerFunc(10, Timer, 0);
-        else
+        if(!hackActive || laptopHacked)   //quit or won, stop counting
         {
-            gameTimer--;
-            glutTimerFunc(1000, Timer, 1);
-            glutPostRedisplay();
+            timerRunning = false;
+            return;
         }
+
+        if(!hackOnIntro()) gameTimer--;   //don't count until Enter is pressed
+
+        if(gameTimer <= 0)                //time is up, close the mini game
+        {
+            hackActive = false;
+            timerRunning = false;
+        }
+        else glutTimerFunc(1000, Timer, 1);
+
+        glutPostRedisplay();
     }
 }
 
@@ -308,7 +318,11 @@ void objectInteraction(const char* objectName)
         if(strcmp(objectName, "Computer") == 0)
         {
             startHackGame();
-            glutTimerFunc(1000, Timer, 1);
+            if(!timerRunning)
+            {
+                timerRunning = true;
+                glutTimerFunc(1000, Timer, 1);
+            }
         }
     }
 }

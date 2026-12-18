@@ -6,6 +6,8 @@
 extern bool laptopHacked;   // turns true only when the player wins
 extern bool hackActive;     // true while the mini-game is on screen
 
+bool hackOnIntro();         // to check whether the player is still in the "press enter screen"
+
 void startHackGame();       // call this to start the hack
 
 // main.cpp hands these over while hackActive is true
