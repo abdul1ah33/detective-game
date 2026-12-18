@@ -45,7 +45,11 @@ const char* computerTextLocked[] = {
 };
 
 const char* computerTextHacked[] = {
-    "This is temporary text until I actually think of a clue"
+    "The Detective briefly browses through any recently opened files and applications before finding something useful:",
+    "Mr Smith has a security camera installed in his office. The feed barely shows the businessman enter his office before it dies with the lack of electricity.",
+    "And it seems like it took time for the camera to start up even after the backup generators started, as by the time the feed restarts,",
+    "the crime scene looks exactly as the police had found it. The detective replays the footage a few times before noticing something right as the camera",
+    "turns on: a very brief flash of gray at the door leading between the office and the entrance."
 };
 
 const char* bookshelfText[] = {
@@ -298,7 +302,7 @@ void objectInteraction(const char* objectName)
     if(laptopHacked && interactions[0].text != computerTextHacked)
     {
         interactions[0].text = computerTextHacked;
-        interactions[0].lineCount = 1;
+        interactions[0].lineCount = 5;
     }
 }
 

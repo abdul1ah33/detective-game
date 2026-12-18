@@ -26,6 +26,7 @@
 #include <GL/glut.h>
 #include <cstdlib>
 #include<math.h>
+#include<string>
 #include "camera.h"
 #include "house.h"
 #include "world.h"
@@ -499,7 +500,12 @@ static void keyboard(unsigned char key, int x, int y)
                 case 'e': case 'E':
                     const WorldObject* obj = findNearby(player.x, player.z);
                     if(keypadOpen) { keypadOpen = false; break; }
-                    if (obj != NULL && obj->name != NULL) objectInteraction(obj->name);
+                    if (obj != NULL && obj->name != NULL)
+                    {
+                        objectInteraction(obj->name);
+                        if(lampOn && (strcmp(obj->name, "Desk lamp") == 0)) { lampOn = false; break; }
+                        if(!lampOn && (strcmp(obj->name, "Desk lamp") == 0)) { lampOn = true; break; }
+                    }
                     if (fabsf(player.x - policeman.x) <= 1.5f
                         && fabsf(player.z - policeman.z) <= 1.5f) {
                             status = policeCloseup;
