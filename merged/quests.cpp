@@ -131,8 +131,9 @@ const char* bagText[] = {
     "Just a leather bag that Mr Smith had left here before entering his office. Nothing remarkable in it, just some pens and paper."
 };
 
+//interaction[n] = {name (to use for comparison with findnearby), a flag so the quest would only increment for the first interaction, interaction text, number of lines of the interaction text for printing}
 objectInteract interactions[] = {
-    { "Computer",       false, computerTextLocked,   2 },
+    { "Computer",       false, computerTextLocked,   2 },   //computer starts with the locked text
     { "Bookshelf",      false, bookshelfText,        2 },
     { "Safe",           false, safeTextLocked,       3 },   //safe starts locked
     { "Chalk outline",  false, chalkText,            3 },
@@ -157,9 +158,9 @@ void Timer(int value) {
         if (activeObjectText != NULL) {
         textTimer += 0.01f;
 
-        float duration = 1.5f * objectLineCount + 2.0f;
+        float duration = 1.5f * objectLineCount + 2.0f;     //text duration depends on how many lines there are
 
-        if (textTimer >= duration) {
+        if (textTimer >= duration) {    //when the timer has reached the specified duration, reset the global variables
             activeObjectText = NULL;
             objectLineCount = 0;
             textTimer = 0.0f;
@@ -184,13 +185,13 @@ void Timer(int value) {
             hackTimeUp();
             timerRunning = false;
         }
-        else glutTimerFunc(1000, Timer, 1);
+        else glutTimerFunc(1000, Timer, 1);     //the timer decreases every second
 
         glutPostRedisplay();
     }
 }
 
-void printNames(char *str, int x, int y, float r, float g, float b)
+void printNames(char *str, int x, int y, float r, float g, float b)     //I just wanted a bigger font for printing the names in the last quest objective
 {
     glColor3f(r, g, b);
     glRasterPos2d(x, y);
@@ -200,13 +201,7 @@ void printNames(char *str, int x, int y, float r, float g, float b)
 
 void printObjective(void)
 {
-    /*if all quests are done, go to the end screen
-    if (activeQuest == totalQuests - 1 && quests[activeQuest].done)
-    {
-
-    } */
-
-    drawSquare(10, 685, 200, 0.0f, 0.0f, 0.0f);
+   drawSquare(10, 685, 200, 0.0f, 0.0f, 0.0f);
     printSome("CURRENT OBJECTIVE:", 20, 685, 1.0f, 0.9f, 0.2f);
 
     //draw a background box for the objective
@@ -221,7 +216,7 @@ void printObjective(void)
         drawSquare(10, 645, 200, 0.0f, 0.0f, 0.0f);
         char progressText[50];
 
-        if(activeQuest == 3)
+        if(activeQuest == 3)    //this is for the safe quest, which has "hints" not "steps"
         {
             sprintf(progressText, "Hints: %d / %d",
             quests[activeQuest].currentStep,
@@ -237,49 +232,50 @@ void printObjective(void)
     }
 }
 
+/* this is the function that prints the text from interacting with an object */
 void printObject(void)
 {
     if(status == defaultCam)
     {
         if (activeObjectText == NULL || objectLineCount == 0) return;
 
-    // find the widest line using actual glyph widths
-    int maxW = 0;
-    for (int i = 0; i < objectLineCount; i++) {
-        int w = glutBitmapLength(GLUT_BITMAP_HELVETICA_12,
-                                 (const unsigned char*)activeObjectText[i]);
+    //find the widest line using actual glyph widths
+        int maxW = 0;
+        for (int i = 0; i < objectLineCount; i++) {
+            int w = glutBitmapLength(GLUT_BITMAP_HELVETICA_12, (const unsigned char*)activeObjectText[i]);
         if (w > maxW) maxW = w;
-    }
+        }
 
-    int boxW = maxW + 20;
-    int boxH = objectLineCount * 20 + 10;
-    int boxX = 350 - boxW / 2;
-    int boxY = 20;
+        int boxW = maxW + 20;
+        int boxH = objectLineCount * 20 + 10;
+        int boxX = 350 - boxW / 2;
+        int boxY = 20;
 
-    // box
-    glColor3f(0.0f, 0.0f, 0.0f);
-    glBegin(GL_QUADS);
-        glVertex2d(boxX,        boxY);
-        glVertex2d(boxX + boxW, boxY);
-        glVertex2d(boxX + boxW, boxY + boxH);
-        glVertex2d(boxX,        boxY + boxH);
-    glEnd();
+        //box
+        glColor3f(0.0f, 0.0f, 0.0f);
+        glBegin(GL_QUADS);
+            glVertex2d(boxX,        boxY);
+            glVertex2d(boxX + boxW, boxY);
+            glVertex2d(boxX + boxW, boxY + boxH);
+            glVertex2d(boxX,        boxY + boxH);
+        glEnd();
 
-    // each line, centered using its ACTUAL pixel width
-    for (int i = 0; i < objectLineCount; i++) {
-        int w = glutBitmapLength(GLUT_BITMAP_HELVETICA_12,
-                                 (const unsigned char*)activeObjectText[i]);
-        int textX = 350 - w / 2 + 60;
-        int textY = boxY + boxH - 18 - (i * 20);
-        printSome((char*)activeObjectText[i], textX, textY, 1.0f, 1.0f, 1.0f);
-    }
+        //each line is centered using its actual pixel width
+        for (int i = 0; i < objectLineCount; i++) {
+            int w = glutBitmapLength(GLUT_BITMAP_HELVETICA_12, (const unsigned char*)activeObjectText[i]);
+            int textX = 350 - w / 2 + 60;
+            int textY = boxY + boxH - 18 - (i * 20);
+            printSome((char*)activeObjectText[i], textX, textY, 1.0f, 1.0f, 1.0f);
+        }
     }
 }
 
+/* this is the function that contains the logic for interacting with an object, called from the main's keyboard */
 void objectInteraction(const char* objectName)
 {
-    if(activeQuest >= 1)
+    if(activeQuest >= 1)    //object interactions are allowed only after the player has done the "tutorial"
     {
+        /* the re-assigned text has to be the first thing in the function, otherwise it will only show up after the second press */
         if(safeOpen == true)
         {
             interactions[2].text = safeTextOpen;
@@ -294,17 +290,18 @@ void objectInteraction(const char* objectName)
 
         textTimer = 0.0f;
 
+        /* automatically read how many items there are in the array, then compare the item returned by findnearby to each element */
         int numInteractions = sizeof(interactions) / sizeof(interactions[0]);
         for(int i = 0; i < numInteractions; i++)
         {
             if(strcmp(objectName, interactions[i].objectName) == 0)
             {
-                activeObjectText = interactions[i].text;
+                activeObjectText = interactions[i].text;        //then set the global variables to be printed
                 objectLineCount = interactions[i].lineCount;
 
-                if(!interactions[i].interacted)
+                if(!interactions[i].interacted)     //and, if this is the first time this object has been interacted with, advance the quest
                 {
-                    if(activeQuest == 1 && i < 9)quests[1].currentStep++;
+                    if(activeQuest == 1 && i < 9)quests[1].currentStep++;       //the condition is because only the first few elements are required
                     interactions[i].interacted = true;
                 }
                 break;
@@ -312,6 +309,7 @@ void objectInteraction(const char* objectName)
         }
     }
 
+    //interacting with any plant advances the safe hint
     if((strcmp(objectName, "plant1") == 0 || strcmp(objectName, "plant2") == 0 || strcmp(objectName, "plant3") == 0
            || strcmp(objectName, "plant4") == 0) && !interactions[9].interacted && activeQuest != 0)
         {
@@ -322,12 +320,14 @@ void objectInteraction(const char* objectName)
             interactions[12].interacted = true;
         }
 
+    //the lamp is also for the safe quest
     if(strcmp(objectName, "Desk lamp") == 0 && !interactions[13].interacted && activeQuest != 0)
        {
            quests[3].currentStep++;
            interactions[13].interacted = true;
        }
 
+    //interacting with the safe during its quest sets the flag that allows for the keypad to be drawn
     if(activeQuest == 3)
     {
         if(strcmp(objectName, "Safe") == 0)
@@ -336,6 +336,7 @@ void objectInteraction(const char* objectName)
         }
     }
 
+    //interacting with the computer during the hacking quest calls its timer
     if(activeQuest == 4)
     {
         if(strcmp(objectName, "Computer") == 0)
@@ -350,6 +351,7 @@ void objectInteraction(const char* objectName)
     }
 }
 
+//wrote this as its own separate function for convenience, it gets called in the main's mouse
 void selectCulprit(int btn, int mouseState, int x, int y)
 {
     if (btn == GLUT_LEFT_BUTTON && mouseState == GLUT_DOWN)
@@ -359,16 +361,16 @@ void selectCulprit(int btn, int mouseState, int x, int y)
 
         if (activeQuest == 5 && status == policeCloseup)
         {
-            if (logX > 450 && logX < 650 && logY > 150 && logY < 250) {
+            if (logX > 450 && logX < 650 && logY > 150 && logY < 250) {     //set the coordinates for the right answer
                 rightAnswer = true;
                 culpritChosen = true;
             }
-            else if (logX > 50 && logX < 250 && logY > 350 && logY < 450
+            else if (logX > 50 && logX < 250 && logY > 350 && logY < 450        //all other button coordinates are wrong answers
                      || logX > 50 && logX < 250 && logY > 150 && logY < 250
                      || logX > 450 && logX < 650 && logY > 350 && logY < 450) {
                 rightAnswer = false;
                 culpritChosen = true;
-                policeCountWrong = 0;
+                policeCountWrong = 0;   //then start the appropriate dialogue from the beginning every time a wrong answer is picked
             }
         }
     }
@@ -376,6 +378,7 @@ void selectCulprit(int btn, int mouseState, int x, int y)
 
 void questLogic(void)
 {
+    //in every quest but the safe one, reaching the max steps moves on to the next objective
     if (quests[activeQuest].currentStep >= quests[activeQuest].maxSteps && activeQuest != 3)
     {
         quests[activeQuest].done = true;
@@ -388,6 +391,7 @@ void questLogic(void)
             activeQuest++;
     }
 
+    /* printing the dialogue for the first quest */
     if(activeQuest == 0 && !policeDialogue1.heard && status == policeCloseup)
     {
             glColor3f(0.0f, 0.0f, 0.0f);
@@ -401,9 +405,10 @@ void questLogic(void)
                 printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
     }
 
+    /* npcs can be interacted with from the start of the questioning objective and to the end of the game */
     if(activeQuest >= 2)
     {
-        switch(status)
+        switch(status)      //print the dialogue depending on who the camera is focusing on
         {
             case 2:
                 glColor3f(0.0f, 0.0f, 0.0f);
@@ -457,7 +462,7 @@ void questLogic(void)
         if(safeOpen == true)
         {
             quests[3].done = true;
-            activeQuest++;
+            activeQuest++;      //opening the safe is the thing that advances the player to the following objective
         }
     }
 
@@ -471,67 +476,70 @@ void questLogic(void)
         if(!culpritChosen)
         {
             glColor3f(0.0f, 0.0f, 0.0f);
-        glBegin(GL_QUADS);
-            glVertex2d(10, 38); glVertex2d(680, 38);
-            glVertex2d(680, 82); glVertex2d(10, 82);
-        glEnd();
-        printSome(policeDialogue2.lines[0], 25, 60, 1.0f, 1.0f, 1.0f);
-        drawSquare(220, 22.5, 290, 0.0f, 0.0f, 0.0f);
+            glBegin(GL_QUADS);
+                glVertex2d(10, 38); glVertex2d(680, 38);
+                glVertex2d(680, 82); glVertex2d(10, 82);
+            glEnd();
+            printSome(policeDialogue2.lines[0], 25, 60, 1.0f, 1.0f, 1.0f);
+            drawSquare(220, 22.5, 290, 0.0f, 0.0f, 0.0f);
 
-        glColor3f(0.59f, 0.45f, 0.22f);
-        glBegin(GL_QUADS);
-            glVertex2d(50, 350);
-            glVertex2d(250, 350);
-            glVertex2d(250, 450);
-            glVertex2d(50, 450);
-        glEnd();
+            /* draw four squares for the buttons */
+            glColor3f(0.59f, 0.45f, 0.22f);
+            glBegin(GL_QUADS);
+                glVertex2d(50, 350);
+                glVertex2d(250, 350);
+                glVertex2d(250, 450);
+                glVertex2d(50, 450);
+            glEnd();
 
-        glBegin(GL_QUADS);
-            glVertex2d(50, 150);
-            glVertex2d(250, 150);
-            glVertex2d(250, 250);
-            glVertex2d(50, 250);
-        glEnd();
+            glBegin(GL_QUADS);
+                glVertex2d(50, 150);
+                glVertex2d(250, 150);
+                glVertex2d(250, 250);
+                glVertex2d(50, 250);
+            glEnd();
 
-        glBegin(GL_QUADS);
-            glVertex2d(450, 150);
-            glVertex2d(650, 150);
-            glVertex2d(650, 250);
-            glVertex2d(450, 250);
-        glEnd();
+            glBegin(GL_QUADS);
+                glVertex2d(450, 150);
+                glVertex2d(650, 150);
+                glVertex2d(650, 250);
+                glVertex2d(450, 250);
+            glEnd();
 
-        glBegin(GL_QUADS);
-            glVertex2d(450, 350);
-            glVertex2d(650, 350);
-            glVertex2d(650, 450);
-            glVertex2d(450, 450);
-        glEnd();
+            glBegin(GL_QUADS);
+                glVertex2d(450, 350);
+                glVertex2d(650, 350);
+                glVertex2d(650, 450);
+                glVertex2d(450, 450);
+            glEnd();
 
-        glLineWidth(7.0f);
-        glColor3f(0.79f, 0.65f, 0.42f);
+            /* then adding a brighter highlight to some edges, to make the buttons look more 3D */
+            glLineWidth(7.0f);
+            glColor3f(0.79f, 0.65f, 0.42f);
 
-        glBegin(GL_LINE_STRIP);
-            glVertex2d(50, 350); glVertex2d(50, 450); glVertex2d(250, 450);
-        glEnd();
+            glBegin(GL_LINE_STRIP);
+                glVertex2d(50, 350); glVertex2d(50, 450); glVertex2d(250, 450);
+            glEnd();
 
-        glBegin(GL_LINE_STRIP);
-            glVertex2d(50, 150); glVertex2d(50, 250); glVertex2d(250, 250);
-        glEnd();
+            glBegin(GL_LINE_STRIP);
+                glVertex2d(50, 150); glVertex2d(50, 250); glVertex2d(250, 250);
+            glEnd();
 
-        glBegin(GL_LINE_STRIP);
-            glVertex2d(450, 350); glVertex2d(450, 450); glVertex2d(650, 450);
-        glEnd();
+            glBegin(GL_LINE_STRIP);
+                glVertex2d(450, 350); glVertex2d(450, 450); glVertex2d(650, 450);
+            glEnd();
 
-        glBegin(GL_LINE_STRIP);
-            glVertex2d(450, 150); glVertex2d(450, 250); glVertex2d(650, 250);
-        glEnd();
+            glBegin(GL_LINE_STRIP);
+                glVertex2d(450, 150); glVertex2d(450, 250); glVertex2d(650, 250);
+            glEnd();
 
-        printNames("Butler Albert", 100, 390, 0.0f, 0.0f, 0.0f);
-        printNames("Mrs Smith", 505, 390, 0.0f, 0.0f, 0.0f);
-        printNames("Ms Bell", 120, 190, 0.0f, 0.0f, 0.0f);
-        printNames("Mr Miller", 510, 190, 0.0f, 0.0f, 0.0f);
+            /* and finally, print the suspects' names on the buttons */
+            printNames("Butler Albert", 100, 390, 0.0f, 0.0f, 0.0f);
+            printNames("Mrs Smith", 505, 390, 0.0f, 0.0f, 0.0f);
+            printNames("Ms Bell", 120, 190, 0.0f, 0.0f, 0.0f);
+            printNames("Mr Miller", 510, 190, 0.0f, 0.0f, 0.0f);
 
-        printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
+            printSome("Press [Space] to continue, or [E] to exit interaction", 220, 22, 1.0f, 1.0f, 1.0f);
         }
 
         else

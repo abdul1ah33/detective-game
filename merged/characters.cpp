@@ -2,6 +2,7 @@
 #include<GL/glut.h>
 #include<math.h>
 
+/* designing the characters and setting their locations */
 Character player = {
     .x = 6.0f, .z = 1.0f, .yaw = 0.0f,
     .skin  = {0.95f, 0.78f, 0.62f}, .shirt = {1.0f, 1.0f, 1.0f}, .pants = {0.0f, 0.0f, 0.0f},
@@ -52,6 +53,7 @@ Character bell = {
 
 Character chars[] = {policeman, butler, wife, miller, bell};
 
+/* all dialogue that will ever be said over the course of the game, and a flag to advance a quest when the dialogue has been heard for the first time */
 Dialogue policeDialogue1 = {policeman,
                            {"Hello, Mr Detective. We are very glad you arrived.", "This is the situation so far:",
                             "A businessman named Mr Smith had invited two of his co-workers - Mr Miller and Ms Bell - to a meeting over dinner.",
@@ -64,11 +66,11 @@ Dialogue policeDialogue1 = {policeman,
                             "We have narrowed down the suspects to these four:", "The two guests, the butler, and Mr Smith's wife.",
                             "You can go ahead and start investigating the scene of the crime.",
                             "Then you can question the suspects. They are all waiting for you in the dining room."},
-                            false};
+                            false}; //13 lines of dialogue
 
 Dialogue policeDialogue2 = {policeman,
                             {"Chief Jones: So, have you figured out who the culprit is?"},
-                            false};
+                            false}; //1 line of dialogue
 
 Dialogue policeDialogueRight = {policeman,
                                 {"Detective: It was Mr Miller.", "Detective: Mr Smith suspected that one of his co-workers was involved in the embezzlement of funds.",
@@ -128,7 +130,7 @@ Dialogue butlerDialogue = {butler,
                           "Butler Albert: I...hold no resentment for Mr Smith, though.",
                           "Butler Albert: Some unfortunate accidents can't be prevented, no matter how much you focus on safety and security.",
                           "Detective: Thank you for your time."},
-                          false};
+                          false}; //35 lines of dialogue -> stop at 27 if condition not met
 
 Dialogue wifeDialogue = {wife,
                         {"Detective: Where were you around the time the crime took place?",
@@ -162,7 +164,7 @@ Dialogue wifeDialogue = {wife,
                         "Detective: What happened to the butler's son?",
                         "Mrs Smith: He lost his life while working in one of my husband's more dangerous factories.",
                         "Mrs Smith: It was awful, and I felt even worse every time I noticed the sadness in Albert's every move."},
-                        false};
+                        false}; //34 lines of dialogue
 
 Dialogue millerDialogue = {miller,
                           {"Detective: Are you Mr Miller? Mr Smith's co-worker?", "Mr Miller: Yes, I am.",
@@ -184,7 +186,7 @@ Dialogue millerDialogue = {miller,
                           "Mr Miller: Or she did and now guilt is gnawing at her.", "Mr Miller: The other two, though, seem way too calm about this.",
                           "Detective: And where do you fit in?", "Mr Miller: Me? I want the killer caught as much as you.",
                           "Mr Miller: After all, we don't know what they want. Any of us could be the next victim."},
-                          false};
+                          false}; //25 lines of dialogue
 
 Dialogue bellDialogue = {bell,
                         {"Detective: Hello. You are Ms Bell, right? Mr Smith's co-worker.",
@@ -216,7 +218,7 @@ Dialogue bellDialogue = {bell,
                         "Detective: Do you think it could be Mr Miller?", "Ms Bell: I-I don't know.",
                         "Detective: Then, do you suspect anyone else?", "Ms Bell: I don't know!",
                         "Detective: Alright...how about-", "Ms Bell: I don't know I don't know I DON'T KNOW."},
-                        false};
+                        false}; //37 lines of dialogue
 
 /* some basic functions for quickly drawing shapes */
 static void cubeAt(float x, float y, float z,
@@ -236,17 +238,6 @@ static void sphereAt(float x, float y, float z, float radius, Color col)
     glTranslatef(x, y, z);
     glColor3f(col.r, col.g, col.b);
     glutSolidSphere(radius, 20, 20);
-    glPopMatrix();
-}
-
-static void coneUpAt(float x, float y, float z,
-                     float base, float height, Color col)
-{
-    glPushMatrix();
-    glTranslatef(x, y, z);
-    glRotatef(-90, 1, 0, 0); //rotates the cone from pointing to +z to +y
-    glColor3f(col.r, col.g, col.b);
-    glutSolidCone(base, height, 16, 16);
     glPopMatrix();
 }
 
@@ -343,11 +334,11 @@ void drawCharacter(Character *c)
 
     /* jacket */
     if(c->hasJacket) {
-    cubeAt(-0.16f, 1.2f, 0.15f, 0.1f, 0.85f, 0.1f, c->jacket);
+    cubeAt(-0.16f, 1.2f, 0.15f, 0.1f, 0.85f, 0.1f, c->jacket);  //the left and right front flaps
     cubeAt( 0.16f, 1.2f, 0.15f, 0.1f, 0.85f, 0.1f, c->jacket);
-    cubeAt( 0.2f, 1.56f, 0.0f, 0.15f, 0.1f, 0.2f, c->jacket);
+    cubeAt( 0.2f, 1.56f, 0.0f, 0.15f, 0.1f, 0.2f, c->jacket);   //the top part between the shoulder and head
     cubeAt(-0.2f, 1.56f, 0.0f, 0.15f, 0.1f, 0.2f, c->jacket);
-    cubeAt( 0.0f, 1.2f, -0.15f, 0.4f, 0.85f, 0.01f, c->jacket);
+    cubeAt( 0.0f, 1.2f, -0.15f, 0.4f, 0.85f, 0.01f, c->jacket); //the back
     }
 
     /* tie */

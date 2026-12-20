@@ -6,8 +6,6 @@
 gameState state = mainMenu;
 bool hover1 = false;
 bool hover2 = false;
-int phyWidth = 700;
-int phyHeight = 700;
 
 extern printSome(char* str, int x, int y, float r, float g, float b);
 
@@ -56,6 +54,7 @@ void menuMouse(int btn, int mouseState, int x, int y)
     }
 }
 
+//I used printSome for the sticky notes, so I wanted a different font for "printed" text
 void printerText(char *str, int x, int y, float r, float g, float b)
 {
     glColor3f(r, g, b);
@@ -78,6 +77,7 @@ void drawCircle(float cx, float cy, float r, int num_segments, float red, float 
     glEnd();
 }
 
+//I remembered the lab where we made a sphere transparent and found myself wondering if I could do this is 2D as well, which I can!
 void transparentCircle(float cx, float cy, float r, int seg, float red, float green, float blue)
 {
     glEnable(GL_BLEND);
@@ -120,11 +120,13 @@ void drawStickyNotes(void)
         glVertex2d(39, 54);
     glEnd();
 
-    glColor3f(0.0f, 0.0f, 0.0f);
+    glColor3f(0.0f, 0.0f, 0.0f);    //outline
     glBegin(GL_LINE_LOOP);
         glVertex2d(39, 34); glVertex2d(53, 34); glVertex2d(53, 54); glVertex2d(39, 54);
     glEnd();
     printerText("Case File #26", 41, 51, 0.0, 0.0, 0.0);
+
+    //gray lines for the "text" on the paper
     glColor3f(0.5, 0.5, 0.5);
     glLineWidth(1.7);
     glBegin(GL_LINES);
@@ -183,6 +185,7 @@ void drawStickyNotes(void)
         glVertex2d(41, 78);
     glEnd();
 
+    //I searched online for research papers about detectives and this was the most interesting one to me
     glColor3f(0.0f, 0.0f, 0.0f);
     glBegin(GL_LINE_LOOP);
         glVertex2d(41, 60); glVertex2d(61, 60); glVertex2d(61, 78); glVertex2d(41, 78);
@@ -247,7 +250,7 @@ void drawStickyNotes(void)
         glVertex2d(65, 47); glVertex2d(80, 47); glVertex2d(80, 57); glVertex2d(65, 57);
     glEnd();
 
-    glColor3f(0.85f, 0.66f, 0.34f);
+    glColor3f(0.85f, 0.66f, 0.34f);     //background
     glBegin(GL_QUADS);
         glVertex2d(66, 48);
         glVertex2d(79, 48);
@@ -255,7 +258,7 @@ void drawStickyNotes(void)
         glVertex2d(66, 56);
     glEnd();
 
-    glColor3f(0.18f, 0.13f, 0.05f);
+    glColor3f(0.18f, 0.13f, 0.05f);     //house
     glBegin(GL_QUADS);
         glVertex2d(69, 48);
         glVertex2d(76, 48);
@@ -263,7 +266,7 @@ void drawStickyNotes(void)
         glVertex2d(69, 52);
     glEnd();
 
-    glColor3f(0.54, 0.23, 0.12);
+    glColor3f(0.54, 0.23, 0.12);        //door
     glBegin(GL_QUADS);
         glVertex2d(71, 48);
         glVertex2d(73, 48);
@@ -271,7 +274,7 @@ void drawStickyNotes(void)
         glVertex2d(71, 50);
     glEnd();
 
-    glBegin(GL_TRIANGLES);
+    glBegin(GL_TRIANGLES);      //roof
         glVertex2d(76, 52); glVertex2d(69, 52); glVertex2d(72.5, 55);
     glEnd();
 
@@ -351,7 +354,7 @@ void drawStickyNotes(void)
 
 void drawDesk(void)
 {
-    glColor3f(0.3f, 0.23f, 0.1f);
+    glColor3f(0.3f, 0.23f, 0.1f);   //the top part
     glBegin(GL_QUADS);
         glVertex2d(20, 15);
         glVertex2d(105, 15);
@@ -359,12 +362,12 @@ void drawDesk(void)
         glVertex2d(20, 20);
     glEnd();
 
-    glColor3f(0.0f, 0.0f, 0.0f);
+    glColor3f(0.0f, 0.0f, 0.0f);    //again, everything here has an outline
     glBegin(GL_LINE_LOOP);
         glVertex2d(20, 15); glVertex2d(105, 15); glVertex2d(105, 20); glVertex2d(20, 20);
     glEnd();
 
-    glColor3f(0.15f, 0.12f, 0.05f);
+    glColor3f(0.15f, 0.12f, 0.05f); //bottom right, slightly darker part for the opening for the legs
     glBegin(GL_QUADS);
         glVertex2d(65, -5);
         glVertex2d(65, 10);
@@ -373,7 +376,7 @@ void drawDesk(void)
     glEnd();
 
     glLineWidth(2.0);
-    glColor3f(0.3f, 0.23f, 0.1f);
+    glColor3f(0.3f, 0.23f, 0.1f);   //the bottom part of the desk
     glBegin(GL_POLYGON);
         glVertex2d(25, 15);
         glVertex2d(25, -5);
@@ -389,7 +392,7 @@ void drawDesk(void)
         glVertex2d(65, 10); glVertex2d(105, 10); glVertex2d(105, 15);
     glEnd();
 
-    glColor3f(0.18f, 0.13f, 0.05f);
+    glColor3f(0.18f, 0.13f, 0.05f);     //the drawer
     glBegin(GL_QUADS);
         glVertex2d(30, -5);
         glVertex2d(30, 10);
@@ -402,7 +405,7 @@ void drawDesk(void)
         glVertex2d(30, -5); glVertex2d(30, 10); glVertex2d(60, 10); glVertex2d(60, -5);
     glEnd();
 
-    drawCircle(45, 1, 2, 20, 0.95, 0.87, 0.09);
+    drawCircle(45, 1, 2, 20, 0.95, 0.87, 0.09);     //the drawer's handle
     hollowCircle(45, 1, 2, 20, 0.0, 0.0, 0.0);
 }
 
@@ -424,7 +427,7 @@ void drawDeskItems(void)
         glVertex2d(78, 24);
     glEnd();
 
-    glColor3f(0.72f, 0.56f, 0.28f);
+    glColor3f(0.72f, 0.56f, 0.28f); //match the background for the mag handle's opening
     glBegin(GL_POLYGON);
         glVertex2d(79, 22);
         glVertex2d(80, 22);
@@ -441,6 +444,8 @@ void drawDeskItems(void)
     glBegin(GL_LINE_LOOP);
         glVertex2d(79, 22); glVertex2d(80, 22); glVertex2d(80, 23); glVertex2d(79, 23);
     glEnd();
+
+    /* gray circles for the smoke */
     drawCircle(83, 27.5, 2, 20, 0.7, 0.7, 0.7);
     drawCircle(81, 29, 1.8, 20, 0.7, 0.7, 0.7);
     drawCircle(82.5, 31, 1.6, 20, 0.7, 0.7, 0.7);
@@ -463,6 +468,7 @@ void drawDeskItems(void)
         glVertex2d(41, 27.5);
     glEnd();
 
+    /* books' yellow label things on the side */
     glColor3f(0.97, 0.9, 0.22);
     glBegin(GL_QUADS);
         glVertex2d(42, 20);
@@ -510,14 +516,14 @@ void drawMainMenu(void)
     drawCircle(72, 25, 50, 40, 0.72f, 0.56f, 0.28f);
 
     /* the board with everything on it */
-    glColor3f(0.85f, 0.66f, 0.34f);
+    glColor3f(0.85f, 0.66f, 0.34f);     //the bright edge
     glBegin(GL_QUADS);
         glVertex2d(35, 30);
         glVertex2d(100, 30);
         glVertex2d(100, 90);
         glVertex2d(35, 90);
     glEnd();
-    glColor3f(0.0f, 0.0f, 0.0f);
+    glColor3f(0.0f, 0.0f, 0.0f);        //outlinessss
     glBegin(GL_LINE_LOOP);
         glVertex2d(35, 30);
         glVertex2d(100, 30);
@@ -525,7 +531,7 @@ void drawMainMenu(void)
         glVertex2d(35, 90);
     glEnd();
 
-    glColor3f(0.3f, 0.23f, 0.1f);
+    glColor3f(0.3f, 0.23f, 0.1f);       //the actual body of the board
     glBegin(GL_QUADS);
         glVertex2d(37, 32);
         glVertex2d(105, 32);
@@ -633,18 +639,8 @@ void displayMainMenu(void)
     if (state == mainMenu) {
         drawMainMenu();
     }
-    else if (state == playing) {
-        /* ground */
-        glPushMatrix();
-        glTranslatef(0.0f, -0.05f, 0.0f);
-        glScalef(20.0f, 0.1f, 20.0f);
-        glColor3f(0.30f, 0.60f, 0.30f);
-        glutSolidCube(1.0);
-        glPopMatrix();
-    }
     else if (state == endScreen) {
         drawEndScreen();
     }
-
     glutSwapBuffers();
 }

@@ -35,73 +35,6 @@
 #include "main_menu.h"
 #include "end_screen.h"
 
-/* for character and collision testing
-typedef enum {
-    defaultCam = 0,
-    policeCloseup = 1,
-    butlerCloseup = 2,
-    wifeCloseup = 3,
-    millerCloseup = 4,
-    bellCloseup = 5
-    } cameraMode;
-
-cameraMode status = defaultCam;
-
-void keyboard(unsigned char key, int x, int y)
-{
-    float step = 0.15f;
-
-    if(key == 27) exit(0); //esc
-
-    if(status == 0) {
-        float nextX = player.x;
-        float nextZ = player.z;
-        float nextYaw = player.yaw;
-        bool moving = false;
-
-        switch (key) {
-            case 'w': case 'W': nextZ -= step; nextYaw = 180.0f; moving = true; break;
-            case 's': case 'S': nextZ += step; nextYaw =   0.0f; moving = true; break;
-            case 'a': case 'A': nextX -= step; nextYaw = 270.0f; moving = true; break;
-            case 'd': case 'D': nextX += step; nextYaw =  90.0f; moving = true; break;
-            case 'e': case 'E':
-            if (fabsf(player.x - policeman.x) <= 1.5f
-                && fabsf(player.z - policeman.z) <= 1.5f) {
-                status = policeCloseup;
-                }
-            else if(fabsf(player.x - butler.x) <= 1.5f
-                && fabsf(player.z - butler.z) <= 1.5f) {
-                status = butlerCloseup;
-                }
-            else if(fabsf(player.x - wife.x) <= 1.5f
-                && fabsf(player.z - wife.z) <= 1.5f) {
-                status = wifeCloseup;
-                }
-            else if(fabsf(player.x - miller.x) <= 1.5f
-                && fabsf(player.z - miller.z) <= 1.5f) {
-                status = millerCloseup;
-                }
-            else if(fabsf(player.x - bell.x) <= 1.5f
-                && fabsf(player.z - bell.z) <= 1.5f) {
-                status = bellCloseup;
-                }
-            break;
-            }
-            if (moving && !isBlocked(nextX, nextZ, 0.5f)
-                                     && nextX > 0 && nextX < 28
-                                     && nextZ > 0 && nextZ < 18) {
-            player.x = nextX;
-            player.z = nextZ;
-            player.yaw = nextYaw;
-            }
-    }
-    else if(status != 0 && key == 'e') status = defaultCam;
-
-    glutPostRedisplay();
-}
-
-/* */
-
 static int winW = 1000, winH = 650;
 
 /* ---------- 2D text on top of the 3D scene ---------- */
@@ -129,14 +62,9 @@ static void drawHelp()
     glDisable(GL_DEPTH_TEST);
     glColor3f(1, 1, 0.6f);
     const char *title = "PLAYER VIEW";
-    // other views are off for now
-    // if (cameraGetMode() == CAM_ORBIT)  title = "ORBIT VIEW";
-    // if (cameraGetMode() == CAM_PLAN)   title = "PLAN VIEW (top-down)";
-    // if (cameraGetMode() == CAM_OFFICE) title = "OFFICE VIEW (close-up)";
     drawText(10, 20, title);
     glColor3f(0.9f, 0.9f, 0.9f);
-    // drawText(10, 40, "1 = player   2 = orbit   3 = plan   4 = office   WASD = move   arrows = rotate/tilt   +/- = zoom   Esc = quit");
-    drawText(10, 40, "WASD = move   E = interact   Esc = quit");
+    drawText(750, 20, "WASD = move   E = interact   Esc = quit");
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_LIGHTING);
 
@@ -145,27 +73,6 @@ static void drawHelp()
     glMatrixMode(GL_MODELVIEW);
     glPopMatrix();
 }
-
-/* also me
-void printSome(char *str, int x, int y, float r, float g, float b)
-{
-    glColor3f(r, g, b);
-    glRasterPos2d(x, y);
-    for(int i=0; i<strlen(str); i++)
-        glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, str[i]);
-}
-
-void drawSquare(float x, float y, float len, float r, float g, float b) //draw a background to make reading text easier
-{
-    glColor3f(r, g, b);
-    glBegin(GL_QUADS);
-        glVertex2d(x-10, y-10);
-        glVertex2d(x+len, y-10);
-        glVertex2d(x+len, y+15);
-        glVertex2d(x-10, y+15);
-    glEnd();
-}
-/* */
 
 /* text helpers */
 void printSome(char *str, int x, int y, float r, float g, float b)
@@ -206,23 +113,6 @@ static void display()
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
     cameraApply();
-    /* also for my tests
-    switch(status)
-    {
-        case 0: gluLookAt(player.x, 9.0f, player.z + 6.0f,
-                player.x, 1.2f, player.z, 0.0f, 1.0f, 0.0f); break;
-        case 1: gluLookAt(policeman.x, 1.8f, policeman.z + 2, policeman.x, 1.8f, policeman.z, 0.0f, 1.0f, 0.0f);
-                break;
-        case 2: gluLookAt(butler.x - 2, 1.8f, butler.z, butler.x, 1.8f, butler.z, 0.0f, 1.0f, 0.0f);
-                break;
-        case 3: gluLookAt(wife.x, 1.8f, wife.z + 2, wife.x, 1.8f, wife.z, 0.0f, 1.0f, 0.0f);
-                break;
-        case 4: gluLookAt(miller.x + 2, 1.8f, miller.z, miller.x, 1.8f, miller.z, 0.0f, 1.0f, 0.0f);
-                break;
-        case 5: gluLookAt(bell.x, 1.8f, bell.z + 2, bell.x, 1.8f, bell.z, 0.0f, 1.0f, 0.0f);
-                break;
-    }
-    /* */
 
     // 3) light - set AFTER the camera so it stays fixed in the world
     GLfloat lightPos[] = { 0.3f, 1.0f, 0.5f, 0.0f };
@@ -256,6 +146,7 @@ static void display()
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_LIGHTING);
 
+    /* if the player is close to an npc or an objet, print this text */
     for(int i = 0; i < 5; i++) {
         if(fabs(player.x - chars[i].x) <= 1.5
             && fabs(player.z - chars[i].z) <=1.5
@@ -284,60 +175,6 @@ static void display()
     glPopMatrix();
     glMatrixMode(GL_MODELVIEW);
 
-    /* same here
-    glMatrixMode(GL_PROJECTION);
-    glPushMatrix();
-    glLoadIdentity();
-    gluOrtho2D(0, 700, 0, 700);
-
-    glMatrixMode(GL_MODELVIEW);
-    glPushMatrix();
-    glLoadIdentity();
-
-    glDisable(GL_DEPTH_TEST);
-
-    for(int i = 0; i < 5; i++) {
-        if(fabs(player.x - chars[i].x) <= 1.5
-            && fabs(player.z - chars[i].z) <=1.5
-            && status == 0)
-        {
-            drawSquare(320, 50, 120, 0.0f, 0.0f, 0.0f);
-            printSome("Press [E] to interact", 320, 50, 1.0, 1.0, 1.0);
-        }
-    }
-
-    switch(status)
-    {
-        case 1: printSome("Chief Jones:", 450, 390, 0.0f, 0.0f, 0.0f);
-                printSome("Hello There", 450, 370, 0.0f, 0.0f, 0.0f);
-                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
-                break;
-        case 2: printSome("Butler Albert:", 450, 390, 0.0f, 0.0f, 0.0f);
-                printSome("Welcome To The Game", 450, 370, 0.0f, 0.0f, 0.0f);
-                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
-                break;
-        case 3: printSome("Mrs. Smith:", 450, 390, 0.0f, 0.0f, 0.0f);
-                printSome("This Is The Initial Character Test", 450, 370, 0.0f, 0.0f, 0.0f);
-                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
-                break;
-        case 4: printSome("Mr. Miller:", 450, 390, 0.0f, 0.0f, 0.0f);
-                printSome("I Don't Know What Other Test Text To Add", 450, 370, 0.0f, 0.0f, 0.0f);
-                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
-                break;
-        case 5: printSome("Miss Bell:", 450, 390, 0.0f, 0.0f, 0.0f);
-                printSome("Seeing My Ideas Come To Life Is Fun!", 450, 370, 0.0f, 0.0f, 0.0f);
-                printSome("[E] to exit interaction", 450, 350, 0.0f, 0.0f, 0.0f);
-                break;
-    }
-
-    glEnable(GL_DEPTH_TEST);
-
-    glPopMatrix();
-    glMatrixMode(GL_PROJECTION);
-    glPopMatrix();
-    glMatrixMode(GL_MODELVIEW);
-    /* */
-
     glutSwapBuffers();
 }
 
@@ -354,14 +191,6 @@ static void keyboard(unsigned char key, int x, int y)
 
     switch (key) {
         case 27:  exit(0);                        break;  // Esc : tbh idk why esc is 27
-        // other camera modes are off, player cam is the main one
-        // case '1': cameraSetMode(CAM_PLAYER);      break;
-        // case '2': cameraSetMode(CAM_ORBIT);       break;
-        // case '3': cameraSetMode(CAM_PLAN);        break;
-        // case '4': cameraSetMode(CAM_OFFICE);      break;
-        // case '+':
-        // case '=': cameraZoom(-1.0f);              break;
-        // case '-': cameraZoom(1.0f);               break;
     }
 
     if (cameraGetMode() == CAM_PLAYER) {
@@ -372,39 +201,41 @@ static void keyboard(unsigned char key, int x, int y)
         {
             switch(status){
             case 1:
-
                 if(activeQuest == 0) {
-                if(policeCount >= 12)
-                {
-                    status = defaultCam;
-                    policeDialogue1.heard = true;
-                    quests[0].currentStep = 1;
-                    policeCount = 0;
-                    glutPostRedisplay();
-                    return;
+                    if(policeCount >= 12)   //reaching the last line of dialogue
+                    {
+                        status = defaultCam;    //reset the camera
+                        policeDialogue1.heard = true;
+                        quests[0].currentStep = 1;  //advance the quest
+                        policeCount = 0;
+                        glutPostRedisplay();
+                        return;
+                    }
+                    policeCount++;  //pressing space while in the policeman closeup camera advances advances the dialogue
                 }
-                policeCount++; }
 
                 if(activeQuest == 5 && !rightAnswer) {
-                if(policeCountWrong >= 2)
-                {
-                    status = defaultCam;
-                    policeCountWrong = 0;
-                    culpritChosen = false;
-                    glutPostRedisplay();
+                    if(policeCountWrong >= 2)
+                    {
+                        status = defaultCam;
+                        policeCountWrong = 0;
+                        culpritChosen = false;
+                        glutPostRedisplay();
+                    }
+                    policeCountWrong++;
                 }
-                policeCountWrong++; }
 
                 if(activeQuest == 5 && rightAnswer) {
-                if(policeCountRight >= 20)
-                {
-                    status = defaultCam;
-                    policeCountRight = 0;
-                    culpritChosen = true;
-                    state = endScreen;
-                    glutPostRedisplay();
+                    if(policeCountRight >= 20)
+                    {
+                        status = defaultCam;
+                        policeCountRight = 0;
+                        culpritChosen = true;
+                        state = endScreen;      //choosing the correct culprit and reaching the last line of dialogue sends the player to the end screen
+                        glutPostRedisplay();
+                    }
+                    policeCountRight++;
                 }
-                policeCountRight++; }
 
             glutPostRedisplay(); break;
 
@@ -414,9 +245,9 @@ static void keyboard(unsigned char key, int x, int y)
                     status = defaultCam;
                     butlerCount = 0;
 
-                    if (!butlerDialogue.heard) {
+                    if(!butlerDialogue.heard) {    //if this is the first interaction, set the flag and advance the quest
                         butlerDialogue.heard = true;
-                        if (activeQuest == 2) {
+                        if(activeQuest == 2) {
                             quests[2].currentStep++;
                         }
                     }
@@ -425,68 +256,70 @@ static void keyboard(unsigned char key, int x, int y)
                     return;
                 }
                 butlerCount++;
-                if (butlerCount == 27 && !wifeDialogue.heard)
+                if(butlerCount == 27 && !wifeDialogue.heard)   //skips some lines of dialogue because the player doesn't have the context to initiate them
                 {
                     butlerCount = 34;
                 }
                 glutPostRedisplay(); break;
 
-            case 3: if(wifeCount >= 33)
-            {
-                status = defaultCam;
-                wifeCount = 0;
+            case 3:
+                if(wifeCount >= 33)
+                {
+                    status = defaultCam;
+                    wifeCount = 0;
 
-                if (!wifeDialogue.heard) {
+                    if(!wifeDialogue.heard) {
                         wifeDialogue.heard = true;
-                        if (activeQuest == 2) {
-                            quests[2].currentStep++;
-                        }
+                            if(activeQuest == 2) {
+                                quests[2].currentStep++;
+                            }
                     }
 
-                glutPostRedisplay();
-                return;
-            }
-            wifeCount++;
-            glutPostRedisplay(); break;
+                    glutPostRedisplay();
+                    return;
+                }
+                wifeCount++;
+                glutPostRedisplay(); break;
 
-            case 4: if(millerCount >= 24)
-            {
-                status = defaultCam;
-                millerCount = 0;
+            case 4:
+                if(millerCount >= 24)
+                {
+                    status = defaultCam;
+                    millerCount = 0;
 
-                if (!millerDialogue.heard) {
+                    if(!millerDialogue.heard) {
                         millerDialogue.heard = true;
-                        if (activeQuest == 2) {
+                        if(activeQuest == 2) {
                             quests[2].currentStep++;
                         }
                     }
+                    glutPostRedisplay();
+                    return;
+                }
+                millerCount++;
+                glutPostRedisplay(); break;
 
-                glutPostRedisplay();
-                return;
-            }
-            millerCount++;
-            glutPostRedisplay(); break;
+            case 5:
+                if(bellCount >= 36)
+                {
+                    status = defaultCam;
+                    bellCount = 0;
 
-            case 5: if(bellCount >= 36)
-            {
-                status = defaultCam;
-                bellCount = 0;
-
-                if (!bellDialogue.heard) {
+                    if (!bellDialogue.heard) {
                         bellDialogue.heard = true;
                         if (activeQuest == 2) {
                             quests[2].currentStep++;
                         }
                     }
-
-                glutPostRedisplay();
-                return;
+                    glutPostRedisplay();
+                    return;
+                }
+                bellCount++;
+                glutPostRedisplay(); break;
             }
-            bellCount++;
-            glutPostRedisplay(); break;
-        }}
+        }
 
-        if(status == 0) {
+        if(status == 0) {   //player movement only happens in the default camera mode
             float nextX = player.x;
             float nextZ = player.z;
             float nextYaw = player.yaw;
@@ -498,34 +331,34 @@ static void keyboard(unsigned char key, int x, int y)
                 case 'a': case 'A': nextX -= step; nextYaw = 270.0f; moving = true; break;
                 case 'd': case 'D': nextX += step; nextYaw =  90.0f; moving = true; break;
                 case 'e': case 'E':
-                    const WorldObject* obj = findNearby(player.x, player.z);
-                    if(keypadOpen) { keypadOpen = false; break; }
+                    const WorldObject* obj = findNearby(player.x, player.z);    //e finds the nearest object
+                    if(keypadOpen) { keypadOpen = false; break; }   //e closes the keypad when it's open
                     if (obj != NULL && obj->name != NULL)
                     {
-                        if(lampOn && (strcmp(obj->name, "Desk lamp") == 0)) { lampOn = false; break; }
+                        if(lampOn && (strcmp(obj->name, "Desk lamp") == 0)) { lampOn = false; break; }  //e turns on or off the lamp
                         if(!lampOn && (strcmp(obj->name, "Desk lamp") == 0)) { lampOn = true; break; }
-                        objectInteraction(obj->name);
+                        objectInteraction(obj->name);   //otherwise print the interaction text
                     }
-                    if (fabsf(player.x - policeman.x) <= 1.5f
+                    if (fabsf(player.x - policeman.x) <= 1.5f   //e changes camera mode when near an npc
                         && fabsf(player.z - policeman.z) <= 1.5f) {
                             status = policeCloseup;
-                        }
+                    }
                     else if(fabsf(player.x - butler.x) <= 1.5f
                             && fabsf(player.z - butler.z) <= 1.5f) {
                                 status = butlerCloseup;
-                            }
+                    }
                     else if(fabsf(player.x - wife.x) <= 1.5f
                             && fabsf(player.z - wife.z) <= 1.5f) {
                                 status = wifeCloseup;
-                            }
+                    }
                     else if(fabsf(player.x - miller.x) <= 1.5f
                             && fabsf(player.z - miller.z) <= 1.5f) {
                                 status = millerCloseup;
-                            }
+                    }
                     else if(fabsf(player.x - bell.x) <= 1.5f
                             && fabsf(player.z - bell.z) <= 1.5f) {
                                 status = bellCloseup;
-                            }
+                    }
                 break;
             }
             if (moving && !keypadOpen && !isBlocked(nextX, nextZ, 0.25f)
@@ -533,34 +366,17 @@ static void keyboard(unsigned char key, int x, int y)
                                      && nextZ > 0 && nextZ < 18) {
                 player.x = nextX;
                 player.z = nextZ;
-                player.yaw = nextYaw;
+                player.yaw = nextYaw;   //only apply movement if there are no obstacles or overlay screens, and the player is within the map boundary
             }
         }
-        else if(status != 0 && key == 'e') status = defaultCam;
+        else if(status != 0 && key == 'e') status = defaultCam; //e closes any dialogue mode
     }
-    // } else {
-    //     // W A S D: move the camera (orbit / plan / office views)
-    //     switch (key) {
-    //         case 'w': case 'W': cameraMove( 1, 0);    break;  // forward
-    //         case 's': case 'S': cameraMove(-1, 0);    break;  // backward
-    //         case 'a': case 'A': cameraMove(0, -1);    break;  // left
-    //         case 'd': case 'D': cameraMove(0,  1);    break;  // right
-    //     }
-    // }
     glutPostRedisplay();
 }
 
 static void special(int key, int x, int y)
 {
     if (hackActive) { hackSpecial(key, x, y); return; }
-
-    // arrows only moved the other camera modes, off for now
-    // switch (key) {
-    //     case GLUT_KEY_LEFT:  cameraRotate(-5.0f); break;
-    //     case GLUT_KEY_RIGHT: cameraRotate(5.0f);  break;
-    //     case GLUT_KEY_UP:    cameraTilt(1.0f);    break;
-    //     case GLUT_KEY_DOWN:  cameraTilt(-1.0f);   break;
-    // }
     glutPostRedisplay();
 }
 
