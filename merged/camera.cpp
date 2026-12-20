@@ -7,6 +7,7 @@
 static CameraMode mode = CAM_PLAYER;   // the game opens in the player camera
 cameraMode status = defaultCam;        // close-up state (see camera.h)
 
+/* other camera modes off for now, player cam is the main one
 static float angle    = 0.0f;   // degrees around the house (0 = standing south, looking north)
 static float height   = 14.0f;  // how high the camera is
 static float distance = 18.0f;  // how far from the centre of the house
@@ -30,11 +31,13 @@ static float clampValue(float v, float min, float max)
     if (v > max) return max;
     return v;
 }
+*/
 
 // getter w setter for cameraModes (Player, Orbit, Plan, Office)
 void cameraSetMode(CameraMode m) { mode = m; }
 CameraMode cameraGetMode()       { return mode; }
 
+/* controls for the other camera modes (off for now)
 void cameraRotate(float degrees)
 {
     if (mode == CAM_OFFICE) {
@@ -99,6 +102,7 @@ void cameraMove(float forward, float right)
     officeX = clampValue(officeX, 10.5f, 20.5f);   // office: x 10 -> 21
     officeZ = clampValue(officeZ, 0.5f, 4.0f);     //         z 0 -> 4.5
 }
+*/
 
 void cameraApply()
 {
@@ -122,6 +126,7 @@ void cameraApply()
         return;
     }
 
+    /* orbit, plan and office views (off for now)
     // the point we look at (moved with W A S D)
     float cx = centerX;
     float cz = centerZ;
@@ -165,4 +170,5 @@ void cameraApply()
                   cx, 0.0f,  cz,     // target
                   0,  1,     0);     // up direction = +Y
     }
+    */
 }

@@ -14,13 +14,10 @@
  *   camera.*        - where we look from
  *
  * Controls:
- *   1 / 2 / 3 / 4  player / orbit / plan (top-down) / office view
- *   W A S D        move the player (player view) or the camera (other views)
- *   E              talk to a character near you / leave the talk (player view)
- *   Left/Right     rotate around the house   (orbit view)
- *   Up/Down        camera higher / lower     (orbit view)
- *   + / -          zoom in / out             (orbit view)
+ *   W A S D        move the player
+ *   E              talk to a character near you / leave the talk
  *   Esc            quit
+ *   (the 1-4 camera switch, arrows and +/- are commented out, player cam only)
  */
 
 #include <GL/glut.h>
@@ -132,12 +129,14 @@ static void drawHelp()
     glDisable(GL_DEPTH_TEST);
     glColor3f(1, 1, 0.6f);
     const char *title = "PLAYER VIEW";
-    if (cameraGetMode() == CAM_ORBIT)  title = "ORBIT VIEW";
-    if (cameraGetMode() == CAM_PLAN)   title = "PLAN VIEW (top-down)";
-    if (cameraGetMode() == CAM_OFFICE) title = "OFFICE VIEW (close-up)";
+    // other views are off for now
+    // if (cameraGetMode() == CAM_ORBIT)  title = "ORBIT VIEW";
+    // if (cameraGetMode() == CAM_PLAN)   title = "PLAN VIEW (top-down)";
+    // if (cameraGetMode() == CAM_OFFICE) title = "OFFICE VIEW (close-up)";
     drawText(10, 20, title);
     glColor3f(0.9f, 0.9f, 0.9f);
-    drawText(10, 40, "1 = player   2 = orbit   3 = plan   4 = office   WASD = move   arrows = rotate/tilt   +/- = zoom   Esc = quit");
+    // drawText(10, 40, "1 = player   2 = orbit   3 = plan   4 = office   WASD = move   arrows = rotate/tilt   +/- = zoom   Esc = quit");
+    drawText(10, 40, "WASD = move   E = interact   Esc = quit");
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_LIGHTING);
 
@@ -355,13 +354,14 @@ static void keyboard(unsigned char key, int x, int y)
 
     switch (key) {
         case 27:  exit(0);                        break;  // Esc : tbh idk why esc is 27
-        case '1': cameraSetMode(CAM_PLAYER);      break;
-        case '2': cameraSetMode(CAM_ORBIT);       break;
-        case '3': cameraSetMode(CAM_PLAN);        break;
-        case '4': cameraSetMode(CAM_OFFICE);      break;
-        case '+':
-        case '=': cameraZoom(-1.0f);              break;
-        case '-': cameraZoom(1.0f);               break;
+        // other camera modes are off, player cam is the main one
+        // case '1': cameraSetMode(CAM_PLAYER);      break;
+        // case '2': cameraSetMode(CAM_ORBIT);       break;
+        // case '3': cameraSetMode(CAM_PLAN);        break;
+        // case '4': cameraSetMode(CAM_OFFICE);      break;
+        // case '+':
+        // case '=': cameraZoom(-1.0f);              break;
+        // case '-': cameraZoom(1.0f);               break;
     }
 
     if (cameraGetMode() == CAM_PLAYER) {
@@ -537,15 +537,16 @@ static void keyboard(unsigned char key, int x, int y)
             }
         }
         else if(status != 0 && key == 'e') status = defaultCam;
-    } else {
-        // W A S D: move the camera (orbit / plan / office views)
-        switch (key) {
-            case 'w': case 'W': cameraMove( 1, 0);    break;  // forward
-            case 's': case 'S': cameraMove(-1, 0);    break;  // backward
-            case 'a': case 'A': cameraMove(0, -1);    break;  // left
-            case 'd': case 'D': cameraMove(0,  1);    break;  // right
-        }
     }
+    // } else {
+    //     // W A S D: move the camera (orbit / plan / office views)
+    //     switch (key) {
+    //         case 'w': case 'W': cameraMove( 1, 0);    break;  // forward
+    //         case 's': case 'S': cameraMove(-1, 0);    break;  // backward
+    //         case 'a': case 'A': cameraMove(0, -1);    break;  // left
+    //         case 'd': case 'D': cameraMove(0,  1);    break;  // right
+    //     }
+    // }
     glutPostRedisplay();
 }
 
@@ -553,12 +554,13 @@ static void special(int key, int x, int y)
 {
     if (hackActive) { hackSpecial(key, x, y); return; }
 
-    switch (key) {
-        case GLUT_KEY_LEFT:  cameraRotate(-5.0f); break;
-        case GLUT_KEY_RIGHT: cameraRotate(5.0f);  break;
-        case GLUT_KEY_UP:    cameraTilt(1.0f);    break;
-        case GLUT_KEY_DOWN:  cameraTilt(-1.0f);   break;
-    }
+    // arrows only moved the other camera modes, off for now
+    // switch (key) {
+    //     case GLUT_KEY_LEFT:  cameraRotate(-5.0f); break;
+    //     case GLUT_KEY_RIGHT: cameraRotate(5.0f);  break;
+    //     case GLUT_KEY_UP:    cameraTilt(1.0f);    break;
+    //     case GLUT_KEY_DOWN:  cameraTilt(-1.0f);   break;
+    // }
     glutPostRedisplay();
 }
 

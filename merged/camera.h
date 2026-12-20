@@ -9,6 +9,8 @@
  *   2 = ORBIT  : look at the house at an angle and rotate around it
  *   3 = PLAN   : look straight down
  *   4 = OFFICE : stand inside the office behind the chair, looking at the desk
+ *
+ * only PLAYER is on now, the other 3 are commented out
  */
 
 // CAM_PLAYER  : above and behind the player (the game starts in it)
@@ -30,10 +32,12 @@ extern cameraMode status;   // created in camera.cpp, changed by the E key in ma
 void cameraSetMode(CameraMode mode);
 CameraMode cameraGetMode();
 
+/* only used by the other camera modes (off for now)
 void cameraRotate(float degrees);   // orbit left / right
 void cameraTilt(float amount);      // orbit higher / lower
 void cameraZoom(float amount);      // move closer / further
 void cameraMove(float forward, float right);   // W A S D: slide forward/back, left/right
+*/
 
 // Call this right after glLoadIdentity() on the MODELVIEW matrix.
 // It calls gluLookAt() with the current camera position.
