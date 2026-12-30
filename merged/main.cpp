@@ -336,7 +336,15 @@ static void keyboard(unsigned char key, int x, int y)
                     if (obj != NULL && obj->name != NULL)
                     {
                         if(lampOn && (strcmp(obj->name, "Desk lamp") == 0)) { lampOn = false; break; }  //e turns on or off the lamp
-                        if(!lampOn && (strcmp(obj->name, "Desk lamp") == 0)) { lampOn = true; break; }
+                        if(!lampOn && (strcmp(obj->name, "Desk lamp") == 0)) {
+                                lampOn = true;
+                                if(!interactions[13].interacted && activeQuest != 0)
+                                {
+                                    quests[3].currentStep++;
+                                    interactions[13].interacted = true;
+                                }
+                                break;
+                        }
                         objectInteraction(obj->name);   //otherwise print the interaction text
                     }
                     if (fabsf(player.x - policeman.x) <= 1.5f   //e changes camera mode when near an npc

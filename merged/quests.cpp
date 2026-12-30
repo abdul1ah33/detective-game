@@ -385,7 +385,7 @@ void questLogic(void)
 
         /*if(activeQuest == 0)
         {
-            activeQuest = 4; //temporarily skipping the object interaction
+            activeQuest = 3; //temporarily skipping the object interaction
         }
         else*/
             activeQuest++;
